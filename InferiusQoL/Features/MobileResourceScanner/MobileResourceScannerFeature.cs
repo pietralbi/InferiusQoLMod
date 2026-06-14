@@ -15,6 +15,14 @@ using UnityEngine.UI;
 
 internal static class MobileResourceScannerFeature
 {
+    private enum ScannerSource
+    {
+        Handheld,
+        VehicleModule
+    }
+
+    private const float ScannerBasePowerConsumptionPerSecond = 0.15f;
+    private const float MinimumVehicleEnergy = 0.01f;
     private const int MenuWidth = 820;
     private const int MenuHeight = 720;
     private const int TileColumns = 4;
@@ -31,10 +39,13 @@ internal static class MobileResourceScannerFeature
 
     internal static GameObject? MenuGameObject { get; private set; }
 
-    private static TechType _currentTechType = TechType.None;
-    private static string _currentTechName = "None";
+    private static TechType _scannerTechType = TechType.None;
+    private static string _scannerTechName = "None";
+    private static TechType _moduleTechType = TechType.None;
+    private static string _moduleTechName = "None";
     private static int _activeIntervalSeconds = -1;
     private static float _nextPowerWarningTime;
+    private static float _mobileScannerVisibleUntil;
     private static bool _closingMenu;
 
     private static InferiusConfig Config => InferiusConfig.Instance;
@@ -44,36 +55,63 @@ internal static class MobileResourceScannerFeature
     internal static void Init()
     {
         RestoreCurrentResource();
-        QoLLog.Info(Category.MobileScanner, $"Mobile Resource Scanner initialized; selected resource: {_currentTechName}");
+        QoLLog.Info(Category.MobileScanner, $"Mobile Resource Scanner initialized; scanner={_scannerTechName}, module={_moduleTechName}");
     }
 
     internal static void Update()
     {
-        if (!Enabled
-            || Player.main?.GetPDA()?.isInUse != false
-            || FPSInputModule.current?.lastGroup != null
-            || !IsMenuHotkeyDown())
+        var player = Player.main;
+        if (!Enabled || player?.GetPDA()?.isInUse != false || IsPlayerPilotingVehicle(player) || !IsMenuHotkeyDown())
         {
             return;
         }
+
+        if (MenuGameObject != null)
+        {
+            if (!ShouldIgnoreMenuToggleForUiClick())
+            {
+                CloseMenu();
+                GameInput.ClearInput();
+            }
+
+            return;
+        }
+
+        if (FPSInputModule.current?.lastGroup != null)
+            return;
 
         ShowMenu();
     }
 
     internal static void SetCurrentResource(TechType techType)
     {
-        _currentTechType = techType;
-        _currentTechName = techType == TechType.None ? "None" : Language.main.Get(techType);
+        SetCurrentResource(ScannerSource.Handheld, techType);
+    }
+
+    internal static void SetModuleCurrentResource(TechType techType)
+    {
+        SetCurrentResource(ScannerSource.VehicleModule, techType);
     }
 
     internal static bool ShouldUseMobileScanner()
     {
-        return Enabled
-            && _currentTechType != TechType.None
-            && MobileResourceScannerItem.IsEquipped()
-            && TryGetHeldScanner(out var scanner)
-            && scanner.energyMixin != null
-            && scanner.energyMixin.charge > 0f;
+        if (!Enabled)
+            return false;
+
+        if (TryGetPilotedVehicleWithModule(out var vehicle) && vehicle != null)
+        {
+            if (_moduleTechType == TechType.None || !vehicle.HasEnoughEnergy(MinimumVehicleEnergy))
+                return false;
+
+            ExtendMobileScannerVisibility();
+            return true;
+        }
+
+        if (_scannerTechType == TechType.None || !CanUseHeldScannerSource())
+            return false;
+
+        ExtendMobileScannerVisibility();
+        return true;
     }
 
     internal static int GetScannerCountFallback(int count)
@@ -81,12 +119,7 @@ internal static class MobileResourceScannerFeature
         if (!Enabled || count > 0)
             return count;
 
-        if (!MobileResourceScannerItem.IsEquipped())
-            return 0;
-
-        return TryGetHeldScanner(out var scanner) && scanner.energyMixin != null && scanner.energyMixin.charge > 0f
-            ? 1
-            : 0;
+        return ShouldUseMobileScanner() || ShouldKeepMobileScannerVisible() ? 1 : 0;
     }
 
     internal static void GatherMobileNodes(uGUI_ResourceTracker tracker, HashSet<ResourceTrackerDatabase.ResourceInfo> nodes, List<TechType> techTypes)
@@ -95,33 +128,62 @@ internal static class MobileResourceScannerFeature
         if (camera == null)
             return;
 
+        var source = GetPreferredSource();
+        var currentTechType = GetCurrentTechType(source);
+        if (currentTechType == TechType.None)
+            return;
+
         nodes.Clear();
         techTypes.Clear();
-        if (!TryConsumeScannerEnergy())
+        if (!TryConsumeScannerEnergy(source))
             return;
 
         var position = camera.transform.position;
-        var range = Config.MobileResourceScannerRangeMeters;
-        ResourceTrackerDatabase.GetNodes(position, range, _currentTechType, nodes);
+        var range = GetRangeMeters(source);
+        ResourceTrackerDatabase.GetNodes(position, range, currentTechType, nodes);
+        ExtendMobileScannerVisibility();
 
-        if (_activeIntervalSeconds == Config.MobileResourceScannerIntervalSeconds)
+        var intervalSeconds = GetIntervalSeconds(source);
+        if (_activeIntervalSeconds == intervalSeconds)
             return;
 
         tracker.CancelInvoke("GatherNodes");
-        tracker.InvokeRepeating("GatherNodes", Config.MobileResourceScannerIntervalSeconds, Config.MobileResourceScannerIntervalSeconds);
-        _activeIntervalSeconds = Config.MobileResourceScannerIntervalSeconds;
+        tracker.InvokeRepeating("GatherNodes", intervalSeconds, intervalSeconds);
+        _activeIntervalSeconds = intervalSeconds;
     }
 
     internal static void ShowMenu()
     {
+        ShowMenu(ScannerSource.Handheld, requireHeldScanner: true);
+    }
+
+    internal static void ShowMenuFromVehicle(Vehicle vehicle)
+    {
         if (!Enabled)
             return;
 
-        if (!TryGetHeldScanner(out _))
+        if (!IsVehicleModuleEquipped(vehicle))
         {
-            if (!IsLeftMouseMenuBinding())
-                ErrorMessage.AddWarning("Equip the Scanner to use the mobile scanner menu.");
+            ErrorMessage.AddWarning("Install the Mobile Resource Scanner Module to use the vehicle scanner menu.");
+            return;
+        }
 
+        if (!vehicle.HasEnoughEnergy(MinimumVehicleEnergy))
+        {
+            ErrorMessage.AddWarning("Vehicle battery depleted.");
+            return;
+        }
+
+        ShowMenu(ScannerSource.VehicleModule, requireHeldScanner: false);
+    }
+
+    private static void ShowMenu(ScannerSource source, bool requireHeldScanner)
+    {
+        if (!Enabled)
+            return;
+
+        if (requireHeldScanner && !TryGetHeldScanner(out _))
+        {
             return;
         }
 
@@ -144,8 +206,10 @@ internal static class MobileResourceScannerFeature
         CreateText(panel.transform, "Title", "Mobile Resource Scanner", 26f, FontStyles.Bold, TextAlignmentOptions.Left, BrightTextColor, new Vector2(420, 36), new Vector2(-88, 337));
         CreateText(panel.transform, "Subtitle", "Select a nearby resource signature", 14f, FontStyles.Normal, TextAlignmentOptions.Left, MutedTextColor, new Vector2(420, 26), new Vector2(-88, 307));
 
-        CreateText(panel.transform, "ActiveLabel", "Tracking: " + _currentTechName, 15f, FontStyles.Bold, TextAlignmentOptions.Right, BrightTextColor, new Vector2(260, 30), new Vector2(258, 330));
-        CreateText(panel.transform, "RangeLabel", $"{Config.MobileResourceScannerRangeMeters} m | {Config.MobileResourceScannerIntervalSeconds} sec refresh", 12f, FontStyles.Normal, TextAlignmentOptions.Right, MutedTextColor, new Vector2(260, 24), new Vector2(258, 306));
+        CreateText(panel.transform, "ActiveLabel", "Tracking: " + GetCurrentTechName(source), 15f, FontStyles.Bold, TextAlignmentOptions.Right, BrightTextColor, new Vector2(260, 30), new Vector2(258, 330));
+        var rangeMeters = GetRangeMeters(source);
+        var intervalSeconds = GetIntervalSeconds(source);
+        CreateText(panel.transform, "RangeLabel", $"{rangeMeters} m | {intervalSeconds} sec refresh", 12f, FontStyles.Normal, TextAlignmentOptions.Right, MutedTextColor, new Vector2(260, 24), new Vector2(258, 306));
         CreatePanel(panel.transform, "Divider", new Vector2(MenuWidth - 64, 2), new Vector2(0, 274), DividerColor);
 
         var input = CreateFilterInput(panel.transform, new Vector2(MenuWidth - 120, 48), new Vector2(0, 231));
@@ -194,8 +258,8 @@ internal static class MobileResourceScannerFeature
 
         foreach (var techType in techs)
         {
-            var buttonObject = CreateResourceTile(gridContent.transform, scannerGrid, techType);
-            SetupButton(buttonObject, techType);
+            var buttonObject = CreateResourceTile(gridContent.transform, scannerGrid, techType, source);
+            SetupButton(buttonObject, techType, source);
         }
 
         scrollRect.verticalNormalizedPosition = 1;
@@ -245,10 +309,32 @@ internal static class MobileResourceScannerFeature
 
     private static void RestoreCurrentResource()
     {
-        if (!Enum.TryParse(Config.MobileResourceScannerCurrentResource, out TechType techType))
-            techType = TechType.None;
+        if (!Enum.TryParse(Config.MobileResourceScannerCurrentResource, out TechType scannerTechType))
+            scannerTechType = TechType.None;
 
-        SetCurrentResource(techType);
+        if (!Enum.TryParse(Config.MobileResourceScannerModuleCurrentResource, out TechType moduleTechType))
+            moduleTechType = TechType.None;
+
+        SetCurrentResource(ScannerSource.Handheld, scannerTechType);
+        SetCurrentResource(ScannerSource.VehicleModule, moduleTechType);
+    }
+
+    private static void SetCurrentResource(ScannerSource source, TechType techType)
+    {
+        var techName = techType == TechType.None ? "None" : Language.main.Get(techType);
+        if (source == ScannerSource.VehicleModule)
+        {
+            _moduleTechType = techType;
+            _moduleTechName = techName;
+        }
+        else
+        {
+            _scannerTechType = techType;
+            _scannerTechName = techName;
+        }
+
+        if (techType == TechType.None)
+            _mobileScannerVisibleUntil = 0f;
     }
 
     private static bool IsMenuHotkeyDown()
@@ -257,6 +343,27 @@ internal static class MobileResourceScannerFeature
             return false;
 
         return IsConfiguredModifierHeld();
+    }
+
+    private static bool ShouldIgnoreMenuToggleForUiClick()
+    {
+        return IsLeftMouseMenuBinding()
+            && EventSystem.current != null
+            && EventSystem.current.IsPointerOverGameObject();
+    }
+
+    private static bool IsLeftMouseMenuBinding()
+    {
+        if (!GameInput.IsInitialized || MobileResourceScannerInput.OpenMenu == GameInput.Button.None)
+            return false;
+
+        return IsLeftMouseBinding(GameInput.GetBinding(GameInput.Device.Keyboard, MobileResourceScannerInput.OpenMenu, GameInput.BindingSet.Primary))
+            || IsLeftMouseBinding(GameInput.GetBinding(GameInput.Device.Keyboard, MobileResourceScannerInput.OpenMenu, GameInput.BindingSet.Secondary));
+    }
+
+    private static bool IsLeftMouseBinding(string binding)
+    {
+        return string.Equals(binding, "<Mouse>/leftButton", StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool IsConfiguredModifierHeld()
@@ -276,6 +383,17 @@ internal static class MobileResourceScannerFeature
         };
     }
 
+    private static bool IsPlayerPilotingVehicle(Player player)
+    {
+        return player != null
+            && (player.inSeamoth
+                || player.inExosuit
+                || player.GetVehicle() != null
+                || player.currentMountedVehicle != null
+                || player.motorMode == Player.MotorMode.Vehicle
+                || player.motorMode == Player.MotorMode.Mech);
+    }
+
     private static void UpdateScannerReticleHint(ScannerTool scanner)
     {
         if (!Enabled
@@ -293,7 +411,9 @@ internal static class MobileResourceScannerFeature
         if (string.IsNullOrEmpty(formattedButton))
             return;
 
-        HandReticle.main.SetTextRaw(HandReticle.TextType.UseSubscript, $"Press {formattedButton} to select resource");
+        var selfScan = HandReticle.main.GetText("Self-scan", false, GameInput.Button.AltTool);
+        var scanResource = Language.main.GetFormat("HandReticleAddButtonFormat", "Scan Resource", formattedButton);
+        HandReticle.main.SetTextRaw(HandReticle.TextType.Use, $"{selfScan}, {scanResource}");
     }
 
     private static string FormatMenuBinding()
@@ -304,20 +424,6 @@ internal static class MobileResourceScannerFeature
             return button;
 
         return $"{GetModifierDisplayName(modifier)} + {button}";
-    }
-
-    private static bool IsLeftMouseMenuBinding()
-    {
-        if (!GameInput.IsInitialized || MobileResourceScannerInput.OpenMenu == GameInput.Button.None)
-            return false;
-
-        return IsLeftMouseBinding(GameInput.GetBinding(GameInput.Device.Keyboard, MobileResourceScannerInput.OpenMenu, GameInput.BindingSet.Primary))
-            || IsLeftMouseBinding(GameInput.GetBinding(GameInput.Device.Keyboard, MobileResourceScannerInput.OpenMenu, GameInput.BindingSet.Secondary));
-    }
-
-    private static bool IsLeftMouseBinding(string binding)
-    {
-        return string.Equals(binding, "<Mouse>/leftButton", StringComparison.OrdinalIgnoreCase);
     }
 
     private static string GetModifierDisplayName(string modifier)
@@ -345,13 +451,26 @@ internal static class MobileResourceScannerFeature
         return scanner != null && scanner.isDrawn;
     }
 
-    private static bool TryConsumeScannerEnergy()
+    private static bool CanUseHeldScannerSource()
     {
+        return MobileResourceScannerItem.IsEquipped()
+            && TryGetHeldScanner(out var scanner)
+            && scanner.energyMixin != null
+            && scanner.energyMixin.charge > 0f;
+    }
+
+    private static bool TryConsumeScannerEnergy(ScannerSource source)
+    {
+        if (source == ScannerSource.VehicleModule && TryGetPilotedVehicleWithModule(out var vehicle) && vehicle != null)
+            return TryConsumeVehicleEnergy(vehicle);
+
         if (!TryGetHeldScanner(out var scanner) || scanner.energyMixin == null)
             return false;
 
-        var energyMultiplier = Mathf.Clamp(Config.MobileResourceScannerEnergyUsePercent, 0, 200) / 100f;
-        var amount = Mathf.Max(0f, scanner.powerConsumption * Mathf.Max(1, Config.MobileResourceScannerIntervalSeconds) * energyMultiplier);
+        var amount = GetScanEnergyAmount(
+            scanner.powerConsumption*0.5f,
+            Config.MobileResourceScannerEnergyUsePercent,
+            Config.MobileResourceScannerIntervalSeconds);
         if (amount <= 0f || scanner.energyMixin.ConsumeEnergy(amount))
             return true;
 
@@ -362,6 +481,84 @@ internal static class MobileResourceScannerFeature
         }
 
         return false;
+    }
+
+    private static bool TryConsumeVehicleEnergy(Vehicle vehicle)
+    {
+        var amount = GetScanEnergyAmount(
+            ScannerBasePowerConsumptionPerSecond,
+            Config.MobileResourceScannerModuleEnergyUsePercent,
+            Config.MobileResourceScannerModuleIntervalSeconds);
+        if (amount <= 0f || vehicle.ConsumeEnergy(amount))
+            return true;
+
+        if (Time.time >= _nextPowerWarningTime)
+        {
+            ErrorMessage.AddWarning("Vehicle battery depleted.");
+            _nextPowerWarningTime = Time.time + 5f;
+        }
+
+        return false;
+    }
+
+    private static float GetScanEnergyAmount(float powerConsumptionPerSecond, int energyUsePercent, int intervalSeconds)
+    {
+        var energyMultiplier = Mathf.Clamp(energyUsePercent, 0, 200) / 100f;
+        return Mathf.Max(0f, powerConsumptionPerSecond * Mathf.Max(1, intervalSeconds) * energyMultiplier);
+    }
+
+    private static int GetRangeMeters(ScannerSource source)
+    {
+        return source == ScannerSource.VehicleModule
+            ? Config.MobileResourceScannerModuleRangeMeters
+            : Config.MobileResourceScannerRangeMeters;
+    }
+
+    private static int GetIntervalSeconds(ScannerSource source)
+    {
+        return source == ScannerSource.VehicleModule
+            ? Config.MobileResourceScannerModuleIntervalSeconds
+            : Config.MobileResourceScannerIntervalSeconds;
+    }
+
+    private static ScannerSource GetPreferredSource()
+    {
+        return TryGetPilotedVehicleWithModule(out _) ? ScannerSource.VehicleModule : ScannerSource.Handheld;
+    }
+
+    private static TechType GetCurrentTechType(ScannerSource source)
+    {
+        return source == ScannerSource.VehicleModule ? _moduleTechType : _scannerTechType;
+    }
+
+    private static string GetCurrentTechName(ScannerSource source)
+    {
+        return source == ScannerSource.VehicleModule ? _moduleTechName : _scannerTechName;
+    }
+
+    private static bool ShouldKeepMobileScannerVisible()
+    {
+        return Enabled && Time.time < _mobileScannerVisibleUntil;
+    }
+
+    private static void ExtendMobileScannerVisibility()
+    {
+        var seconds = Mathf.Max(0, Config.MobileResourceScannerHighlightLingerSeconds);
+        _mobileScannerVisibleUntil = Time.time + seconds;
+    }
+
+    private static bool TryGetPilotedVehicleWithModule(out Vehicle? vehicle)
+    {
+        vehicle = Player.main?.GetVehicle();
+        return IsVehicleModuleEquipped(vehicle);
+    }
+
+    private static bool IsVehicleModuleEquipped(Vehicle? vehicle)
+    {
+        return vehicle != null
+            && vehicle.modules != null
+            && MobileResourceScannerVehicleModule.TechType != TechType.None
+            && vehicle.modules.GetCount(MobileResourceScannerVehicleModule.TechType) > 0;
     }
 
     private static List<TechType> GetAvailableTechTypes()
@@ -390,8 +587,19 @@ internal static class MobileResourceScannerFeature
 
     private static bool IsAllowedTechType(TechType techType)
     {
-        return techType != TechType.None
-            && (!Config.MobileResourceScannerRequireScanned || PDAScanner.ContainsCompleteEntry(techType));
+        return techType != TechType.None && PassesPdaScanRequirement(techType);
+    }
+
+    private static bool PassesPdaScanRequirement(TechType techType)
+    {
+        if (!Config.MobileResourceScannerRequireScanned)
+        {
+            return true;
+        }
+
+        // Some tracker targets, like drillable deposits, do not have PDA scanner
+        // entries and would otherwise be hidden forever by the completed-entry check.
+        return !PDAScanner.HasEntry(techType) || PDAScanner.ContainsCompleteEntry(techType);
     }
 
     private static void FilterMenuEntries(GameObject gridGameObject, string value)
@@ -414,26 +622,30 @@ internal static class MobileResourceScannerFeature
             grid.RefreshVisibleItems();
     }
 
-    private static void SetupButton(GameObject gameObject, TechType techType)
+    private static void SetupButton(GameObject gameObject, TechType techType, ScannerSource source)
     {
         gameObject.name = $"Button{techType}";
         var button = gameObject.GetComponent<Button>();
         button.onClick = new Button.ButtonClickedEvent();
         button.onClick.AddListener(() =>
         {
-            SetCurrentResource(techType);
-            Config.MobileResourceScannerCurrentResource = techType.ToString();
+            SetCurrentResource(source, techType);
+            if (source == ScannerSource.VehicleModule)
+                Config.MobileResourceScannerModuleCurrentResource = techType.ToString();
+            else
+                Config.MobileResourceScannerCurrentResource = techType.ToString();
+
             Config.Save();
-            ErrorMessage.AddWarning($"Mobile scanner resource set to {_currentTechName}");
+            ErrorMessage.AddWarning($"Mobile scanner resource set to {GetCurrentTechName(source)}");
             CloseMenu();
         });
 
         var tile = gameObject.GetComponent<MobileResourceScannerTile>();
         if (tile != null)
-            tile.SetCurrent(techType == _currentTechType);
+            tile.SetCurrent(techType == GetCurrentTechType(source));
     }
 
-    private static GameObject CreateResourceTile(Transform parent, MobileResourceScannerGrid grid, TechType techType)
+    private static GameObject CreateResourceTile(Transform parent, MobileResourceScannerGrid grid, TechType techType, ScannerSource source)
     {
         var tileObject = new GameObject($"Tile{techType}");
         tileObject.transform.SetParent(parent, false);
@@ -614,11 +826,11 @@ internal static class MobileResourceScannerFeature
     {
         public static bool Prefix(uGUI_ResourceTracker __instance)
         {
-            if (!Enabled || !MobileResourceScannerItem.IsEquipped() || _currentTechType == TechType.None)
+            if (!Enabled)
                 return true;
 
             if (!ShouldUseMobileScanner())
-                return true;
+                return !ShouldKeepMobileScannerVisible();
 
             AccessTools.Method(typeof(uGUI_ResourceTracker), "GatherNodes")?.Invoke(__instance, Array.Empty<object>());
             return false;
@@ -631,10 +843,22 @@ internal static class MobileResourceScannerFeature
         public static bool Prefix(uGUI_ResourceTracker __instance, HashSet<ResourceTrackerDatabase.ResourceInfo> ___nodes, List<TechType> ___techTypes)
         {
             if (!ShouldUseMobileScanner())
-                return true;
+                return !ShouldKeepMobileScannerVisible();
 
             GatherMobileNodes(__instance, ___nodes, ___techTypes);
             return false;
+        }
+    }
+
+    [HarmonyPatch(typeof(uGUI_ResourceTracker), nameof(uGUI_ResourceTracker.OnResourceRemoved))]
+    private static class ResourceTrackerOnResourceRemovedPatch
+    {
+        public static void Postfix(uGUI_ResourceTracker __instance, ResourceTrackerDatabase.ResourceInfo info)
+        {
+            if (!Enabled || info == null || __instance == null)
+                return;
+
+            __instance.nodes.RemoveWhere(node => node == info || node.uniqueId == info.uniqueId);
         }
     }
 
@@ -659,5 +883,39 @@ internal static class MobileResourceScannerFeature
         {
             UpdateScannerReticleHint(__instance);
         }
+    }
+
+    [HarmonyPatch(typeof(Vehicle), nameof(Vehicle.OnUpgradeModuleUse))]
+    private static class VehicleOnUpgradeModuleUsePatch
+    {
+        public static bool Prefix(Vehicle __instance, TechType techType)
+        {
+            return !TryHandleVehicleModuleUse(__instance, techType);
+        }
+    }
+
+    [HarmonyPatch(typeof(SeaMoth), nameof(SeaMoth.OnUpgradeModuleUse))]
+    private static class SeaMothOnUpgradeModuleUsePatch
+    {
+        public static bool Prefix(SeaMoth __instance, TechType techType)
+        {
+            return !TryHandleVehicleModuleUse(__instance, techType);
+        }
+    }
+
+    private static bool TryHandleVehicleModuleUse(Vehicle vehicle, TechType techType)
+    {
+        if (!Enabled || !MobileResourceScannerVehicleModule.IsScannerModule(techType))
+            return false;
+
+        if (MenuGameObject != null)
+        {
+            CloseMenu();
+            GameInput.ClearInput();
+            return true;
+        }
+
+        ShowMenuFromVehicle(vehicle);
+        return true;
     }
 }

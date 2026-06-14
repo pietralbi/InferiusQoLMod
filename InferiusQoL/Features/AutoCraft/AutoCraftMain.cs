@@ -37,12 +37,11 @@ public static class AutoCraftMain
 
     public static bool IsGhostCrafterCraftTree(CraftTree.Type type)
     {
-        // Constructor has a dedicated path; Rocket and Cyclops fabricator are
-        // intentionally left to their vanilla/specialized flows.
+        // Constructor has a dedicated path; Rocket is intentionally left to its
+        // specialized flow.
         return type != CraftTree.Type.None
             && type != CraftTree.Type.Rocket
-            && type != CraftTree.Type.Constructor
-            && type != CraftTree.Type.CyclopsFabricator;
+            && type != CraftTree.Type.Constructor;
     }
 
     public static bool IsCraftingTreeSupported(CraftTree.Type type)

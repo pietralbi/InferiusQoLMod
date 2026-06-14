@@ -32,9 +32,10 @@ internal static class MobileResourceScannerInput
             {
                 OpenMenu = builder
                     .CreateInput("Open Mobile Resource Scanner", "Open the Mobile Resource Scanner resource menu.", Language, InputActionType.Button)
-                    .WithKeyboardBinding("<Mouse>/leftButton", string.Empty)
+                    .WithKeyboardBinding("<Keyboard>/q", string.Empty)
                     .WithCategory(InputCategory)
                     .SetBindable(GameInput.Device.Keyboard)
+                    .AvoidConflicts(GameInput.Device.Keyboard)
                     .Value;
             }
 

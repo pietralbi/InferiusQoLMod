@@ -10,7 +10,25 @@ using InferiusQoL.Logging;
 internal static class DrillableScanFeature
 {
     private const string DrillableSuffixKey = "InferiusQoL.ScannerRoom.DrillableSuffix";
-    private const string TimeCapsuleIconFile = "TimeCapsuleScanner.png";
+
+    private static readonly Dictionary<TechType, (string IconFile, TechType FallbackTechType)> TargetIcons = new Dictionary<TechType, (string IconFile, TechType FallbackTechType)>
+    {
+        { TechType.Databox, ("DataboxScanner.png", TechType.Scanner) },
+        { TechType.TimeCapsule, ("TimeCapsuleScanner.png", TechType.Scanner) },
+        { TechType.ReaperLeviathan, ("ReaperLeviathanScanner.png", TechType.Scanner) },
+        { TechType.GhostLeviathan, ("GhostLeviathanScanner.png", TechType.Scanner) },
+        { TechType.GhostLeviathanJuvenile, ("GhostLeviathanJuvenileScanner.png", TechType.Scanner) },
+        { TechType.Reefback, ("ReefbackLeviathanScanner.png", TechType.Scanner) },
+        { TechType.ReefbackBaby, ("ReefbackLeviathanBabyScanner.png", TechType.Scanner) },
+        { TechType.SeaDragon, ("SeaDragonLeviathanScanner.png", TechType.Scanner) },
+        { TechType.SeaTreader, ("SeaTreaderLeviathanScanner.png", TechType.Scanner) },
+        { TechType.CrabSquid, ("CrabSquidScanner.png", TechType.Scanner) },
+        { TechType.Warper, ("WarperScanner.png", TechType.Scanner) },
+        //{ TechType.SeaEmperor, ("SeaEmperorLeviathanScanner.png", TechType.Scanner) },
+        { TechType.SeaEmperorLeviathan, ("SeaEmperorLeviathanScanner.png", TechType.Scanner) },
+        { TechType.SeaEmperorJuvenile, ("SeaEmperorJuvenileScanner.png", TechType.Scanner) },
+        { TechType.SeaEmperorBaby, ("SeaEmperorBabyScanner.png", TechType.Scanner) },
+    };
 
     private static readonly Dictionary<TechType, (string IconFile, TechType FallbackTechType)> DrillableIcons = new Dictionary<TechType, (string IconFile, TechType FallbackTechType)>
     {
@@ -146,10 +164,10 @@ internal static class DrillableScanFeature
         if (icon == null)
             return;
 
-        if (techType == TechType.TimeCapsule)
+        if (TargetIcons.TryGetValue(techType, out var targetIconInfo))
         {
-            icon.sprite = IconLoader.LoadOrFallback(TimeCapsuleIconFile, TechType.TimeCapsule);
-            icon.enabled = true;
+            icon.sprite = IconLoader.LoadOrFallback(targetIconInfo.IconFile, targetIconInfo.FallbackTechType);
+            icon.enabled = icon.sprite != null;
             return;
         }
 

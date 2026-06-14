@@ -27,6 +27,29 @@ internal static class PartialTransferOne
 		return TryStartMove(source, 1);
 	}
 
+	public static bool TryStartTo(InventoryItem source, IItemsContainer destination, int moveCount = 1)
+	{
+		if (source == null || destination == null || (Object)(object)Player.main == (Object)null)
+		{
+			return false;
+		}
+		Pickupable item = source.item;
+		if ((Object)(object)item == (Object)null || !StackRules.CanStack(item))
+		{
+			return false;
+		}
+		if (Stack.CountOf(item) <= moveCount)
+		{
+			return false;
+		}
+		if (!IsSingleUnitInsertTarget(destination))
+		{
+			return false;
+		}
+		((MonoBehaviour)Player.main).StartCoroutine(Run(source, destination, moveCount));
+		return true;
+	}
+
 	public static void TryDropOne(InventoryItem source)
 	{
 		if (source != null && !((Object)(object)Player.main == (Object)null) && !((Object)(object)Inventory.main == (Object)null))

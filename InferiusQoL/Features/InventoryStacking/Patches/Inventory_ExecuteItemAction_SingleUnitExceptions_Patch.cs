@@ -37,9 +37,10 @@ internal static class Inventory_ExecuteItemAction_SingleUnitExceptions_Patch
 			PartialTransferOne.TryDropOne(item);
 			return false;
 		}
-		if ((int)action == 32 && ReactorFeedHelper.IsReactorContainer(Inventory.main.GetOppositeContainer(item)))
+		if ((int)action == 32)
 		{
-			if (PartialTransferOne.TryStart(item))
+			IItemsContainer oppositeContainer = Inventory.main.GetOppositeContainer(item);
+			if (PartialTransferOne.IsSingleUnitInsertTarget(oppositeContainer) && PartialTransferOne.TryStartTo(item, oppositeContainer))
 			{
 				return false;
 			}

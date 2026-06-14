@@ -124,6 +124,7 @@ public class Plugin : BaseUnityPlugin
         {
             MobileResourceScannerFeature.Init();
             MobileResourceScannerItem.Register();
+            MobileResourceScannerVehicleModule.Register();
         }
 
         if (cfg.LockerMoverEnabled)

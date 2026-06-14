@@ -394,7 +394,7 @@ public class InferiusConfig : ConfigFile
     [Toggle("  Show every TechType", Order = 1452)]
     public bool MobileResourceScannerShowAllTechTypes = false;
 
-    [Slider("  Range (m)", 10, 1000, DefaultValue = 500, Step = 10, Order = 1453)]
+    [Slider("  Range (m)", 10, 1000, DefaultValue = 250, Step = 10, Order = 1453)]
     public int MobileResourceScannerRangeMeters = 500;
 
     [Slider("  Scan interval (s)", 1, 60, DefaultValue = 10, Step = 1, Order = 1454)]
@@ -403,20 +403,35 @@ public class InferiusConfig : ConfigFile
     [Slider("  Scanner energy use (%)", 0, 200, DefaultValue = 100, Step = 5, Order = 1455)]
     public int MobileResourceScannerEnergyUsePercent = 100;
 
+    [Slider("  Module range (m)", 10, 3000, DefaultValue = 500, Step = 10, Order = 1456)]
+    public int MobileResourceScannerModuleRangeMeters = 500;
+
+    [Slider("  Module scan interval (s)", 1, 60, DefaultValue = 10, Step = 1, Order = 1457)]
+    public int MobileResourceScannerModuleIntervalSeconds = 10;
+
+    [Slider("  Module energy use (%)", 0, 200, DefaultValue = 100, Step = 5, Order = 1458)]
+    public int MobileResourceScannerModuleEnergyUsePercent = 100;
+
+    [Slider("  Keep highlights after unequip (s)", 0, 300, DefaultValue = 90, Step = 5, Order = 1459)]
+    public int MobileResourceScannerHighlightLingerSeconds = 90;
+
     [Choice("  Open menu modifier",
         new[] { "None", "Shift", "Ctrl", "Alt", "LeftShift", "RightShift", "LeftCtrl", "RightCtrl", "LeftAlt", "RightAlt" },
-        Order = 1456)]
+        Order = 1460)]
     public string MobileResourceScannerMenuModifier = "None";
 
-    [Button("  Reset selected resource", Order = 1457)]
+    [Button("  Reset selected resource", Order = 1461)]
     public void ResetMobileResourceScannerResource(ButtonClickedEventArgs e)
     {
         MobileResourceScannerCurrentResource = TechType.None.ToString();
+        MobileResourceScannerModuleCurrentResource = TechType.None.ToString();
         Save();
         InferiusQoL.Features.MobileResourceScanner.MobileResourceScannerFeature.SetCurrentResource(TechType.None);
+        InferiusQoL.Features.MobileResourceScanner.MobileResourceScannerFeature.SetModuleCurrentResource(TechType.None);
     }
 
     public string MobileResourceScannerCurrentResource = "None";
+    public string MobileResourceScannerModuleCurrentResource = "None";
 
     // =====================================================================
     // Singleton

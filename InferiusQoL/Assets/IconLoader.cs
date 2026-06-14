@@ -44,6 +44,18 @@ public static class IconLoader
         }
     }
 
+    public static Sprite LoadOptionalOrFallback(string fileName, TechType fallback)
+    {
+        var dllDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+        if (string.IsNullOrEmpty(dllDir)) return SpriteManager.Get(fallback);
+
+        var path = Path.Combine(dllDir!, "Assets", "Icons", fileName);
+        if (!File.Exists(path))
+            return SpriteManager.Get(fallback);
+
+        return Load(fileName) ?? SpriteManager.Get(fallback);
+    }
+
     /// <summary>Loads an icon or returns a vanilla sprite as fallback.</summary>
     public static Sprite LoadOrFallback(string fileName, TechType fallback)
     {
