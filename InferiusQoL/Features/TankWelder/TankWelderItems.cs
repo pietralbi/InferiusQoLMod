@@ -67,8 +67,8 @@ public static class TankWelderItems
 
         MergedTankT1 = RegisterMergedTank(
             classId: T1ClassId,
-            displayName: "Merged Ultra Tank T1",
-            description: "Combined oxygen tank made from two Plasteel Tanks.",
+            displayName: "Merged Ultra Tank MK1",
+            description: "Bigger oxygen tank made from two Lightweight High Capacity Tanks.",
             unlockAfter: TechType.PlasteelTank,
             multiplier: cfg.TankWelderT1Multiplier,
             lightweight: false,
@@ -84,8 +84,8 @@ public static class TankWelderItems
 
         MergedTankT2 = RegisterMergedTank(
             classId: T2ClassId,
-            displayName: "Merged Ultra Tank T2",
-            description: "Higher-capacity merged tank. Consumes a T1 tank during crafting.",
+            displayName: "Merged Ultra Tank MK2",
+            description: "Higher-capacity merged tank.",
             unlockAfter: MergedTankT1,
             multiplier: cfg.TankWelderT2Multiplier,
             lightweight: false,
@@ -102,8 +102,8 @@ public static class TankWelderItems
 
         MergedTankT3 = RegisterMergedTank(
             classId: T3ClassId,
-            displayName: "Merged Ultra Tank T3",
-            description: "Advanced merged tank. Consumes a T2 tank during crafting.",
+            displayName: "Merged Ultra Tank MK3",
+            description: "Advanced merged tank.",
             unlockAfter: MergedTankT2,
             multiplier: cfg.TankWelderT3Multiplier,
             lightweight: false,
@@ -120,7 +120,7 @@ public static class TankWelderItems
 
         MergedTankT4 = RegisterMergedTank(
             classId: T4ClassId,
-            displayName: "Lightweight Merged Tank T4",
+            displayName: "Lightweight Merged Ultra Tank",
             description: "Lightweight advanced merged tank without swim speed penalty.",
             unlockAfter: MergedTankT3,
             multiplier: cfg.TankWelderT4Multiplier,
