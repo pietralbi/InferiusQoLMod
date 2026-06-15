@@ -5,7 +5,6 @@
   "InferiusQoL.Tab.BackpackUpgrades": "Backpack Upgrades",
   "InferiusQoL.Tab.TankWelder": "Merged Tanks",
   "InferiusQoL.Tab.BatteryUpgrades": "Battery Upgrades",
-  "InferiusQoL.Tab.Compressor": "Inventory Compressor",
 
   "Debug verbosity": "Debug verbosity",
   "Enlarge player inventory": "Enlarge player inventory",
@@ -47,10 +46,6 @@
   "Enable Retriever terminal": "Enable Retriever terminal",
   "  Cost per retrieval (J)": "  Cost per retrieval (J)",
   "  Min base power (%)": "  Min base power (%)",
-  "Enable Compressor (item press)": "Enable Compressor (item press)",
-  "  Requires energy to compress": "  Requires energy to compress",
-  "  Energy per compression (J)": "  Energy per compression (J)",
-  "  Craftable (Experimental)": "  Craftable (Experimental)",
   "Enable Tank Welder": "Enable Tank Welder",
   "  Tier 1 multiplier (%)": "  Tier 1 multiplier (%)",
   "  Tier 2 multiplier (%)": "  Tier 2 multiplier (%)",
@@ -112,7 +107,6 @@
   "InferiusQoL.Status.Backpacks": "Backpacks:",
   "InferiusQoL.Status.SeamothTurbo": "SeamothTurbo:",
   "InferiusQoL.Status.Retriever": "Retriever:",
-  "InferiusQoL.Status.Compressor": "Compressor:",
   "InferiusQoL.Status.TankWelder": "TankWelder:",
   "InferiusQoL.Status.BatteryRework": "BatteryRework:",
   "InferiusQoL.Status.TeleportBeacon": "TeleportBeacon:",
@@ -166,9 +160,6 @@
   "Tooltip_InferiusHyperBattery": "Advanced battery with the highest capacity. Consumes an Ion Battery + Magnetite + Kyanite + Aerogel.",
   "InferiusHyperPowerCell": "Hyper Power Cell",
   "Tooltip_InferiusHyperPowerCell": "Advanced power cell with the highest capacity. Consumes 2 Hyper Batteries.",
-
-  "InferiusCompressor": "Inventory Compressor",
-  "Tooltip_InferiusCompressor": "Advanced chip that compresses inventory items to 1x1 (except batteries, tanks, fish and eggs). Equip in a Chip slot. Compression persists after unequip.",
 
   "InferiusTeleportBeacon": "Teleport Beacon",
   "Tooltip_InferiusTeleportBeacon": "Buildable teleport device. Place 2+ across different bases to teleport between them. Click to open UI - name the beacon, pick destination, install efficiency chips. Energy cost scales with distance.",

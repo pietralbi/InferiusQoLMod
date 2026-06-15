@@ -16,7 +16,6 @@ A modular Quality-of-Life package for Subnautica. One mod, many improvements - a
 [list]
 [*][b]Enlarge player inventory[/b] - add configurable rows/columns. Runtime updates when you move the slider.
 [*][b]Bigger lockers[/b] - resize vanilla Locker and Wall Locker to custom dimensions (default 6x8 / 4x5). Works both on newly-built and existing lockers.
-[*][b]Inventory Compressor chip[/b] [i](Experimental, temporarily hidden from crafting since v0.3.1)[/i] - equip in Chip slot to shrink every non-blacklisted item to 1x1. Persistent across save/load, base storage, vehicles. User-editable blacklist (fish, eggs, batteries, tanks). [b]Hidden from crafting by default[/b] - toggle [code]Craftable (Experimental)[/code] in Options or [code]spawn InferiusCompressor[/code] in console. [b]Warning[/b]: once equipped, compressed items get persistent markers. Uninstalling without running [code]qol_compressor_decompress_all[/code] first may cause item loss. If you never equip the chip, no persistent data is created - safe to uninstall.
 [/list]
 
 [b]Backpacks[/b] (3 tiers)
@@ -58,7 +57,6 @@ A modular Quality-of-Life package for Subnautica. One mod, many improvements - a
 [list]
 [*]Relocate full lockers without manually unloading every item. Point at a full Locker / Wall Locker / Waterproof Locker / Carryall, press the keybind (default [code]G[/code]) - the contents move to an in-memory clipboard and the locker becomes empty (ready to deconstruct).
 [*]Point at a new empty locker of the same type and press the key again - contents drop back in.
-[*]Fully compatible with the [b]Inventory Compressor[/b]: compressed items stay 1x1 throughout the move.
 [*]Single-slot clipboard. Current limitation: contents are lost on save/quit while the clipboard is non-empty (v1 does not persist).
 [/list]
 
@@ -98,19 +96,7 @@ The mod detects and respects these other mods:
 
 [list]
 [*][b]Options menu[/b] (Options -> Mods) - each feature has its own section with toggles and sliders. Changes are saved to [code]BepInEx/config/InferiusQoL/config.json[/code] and applied at runtime where possible.
-[*][b]Blacklist file[/b] at [code]BepInEx/plugins/InferiusQoL/Data/CompressorBlacklist.json[/code] - edit which TechTypes the Compressor cannot shrink (fish, eggs, batteries, tanks by default).
 [*][b]Console commands[/b] ([code]~[/code] key): [code]qol_status[/code] for overview, [code]qol_log_level[/code] to change verbosity, and more.
-[/list]
-
-[size=4][b]Uninstall procedure (important)[/b][/size]
-
-The [b]Inventory Compressor[/b] uses per-instance markers stored in a JSON file. If you uninstall the mod while compressed items are still in your inventory or lockers, vanilla Subnautica will try to place them at their original (large) sizes - items that don't fit can be lost.
-
-Before uninstalling:
-[list]
-[*]Open the console ([code]~[/code]) and run [code]qol_compressor_decompress_all[/code] to clear the markers.
-[*]Free up space in your inventory and lockers - expect items to grow back to vanilla size.
-[*]Save and reload. Items take their vanilla size. Any that don't fit are lost.
 [/list]
 
 [size=4][b]Requirements[/b][/size]
@@ -139,7 +125,6 @@ Built on top of BepInEx, Nautilus and Harmony. Localization contributors welcome
 [list]
 [*][b]Zvetseny inventar hrace[/b] - pridani konfigurovatelnych radku/sloupcu. Zmena slideru v Options se projevi ihned.
 [*][b]Vetsi skrine[/b] - meni vanilla Locker a Wall Locker na vlastni rozmery (default 6x8 / 4x5). Funguje na nove postavene i existujici skrine.
-[*][b]Inventory Compressor chip[/b] [i](Experimentalni, od v0.3.1 docasne skryt z craftingu)[/i] - osad do Chip slotu a vsechny polozky mimo blacklist se zmensi na 1x1. Perzistentni napric save/load, skrinemi i vozidly. Uzivatelsky editovatelny blacklist (ryby, vajicka, baterie, lahve). [b]Docasne skryt z craftingu[/b] - lze zapnout v Options ([code]Craftable (Experimentalni)[/code] toggle) nebo spawnout [code]spawn InferiusCompressor[/code] v konzoli. [b]Pozor[/b]: po osazeni se vytvori persistentni markery. Pri odinstalaci bez predchoziho [code]qol_compressor_decompress_all[/code] muze dojit ke ztrate polozek. Pokud chip nikdy neosadis, zadna persistentni data se nevytvori - bezpecne k odinstalaci.
 [/list]
 
 [b]Batohy[/b] (3 tiery)
@@ -181,7 +166,6 @@ Built on top of BepInEx, Nautilus and Harmony. Localization contributors welcome
 [list]
 [*]Presun plnou skrin bez rucniho vyndavani kazde polozky. Zamer plny Locker / Wall Locker / Waterproof Locker / Carryall a stiskni klavesu (default [code]G[/code]) - obsah se presune do in-memory clipboardu, skrin zustane prazdna (pripravena k demontazi).
 [*]Zamer novou prazdnou skrin stejneho typu a stiskni klavesu znovu - obsah se presype zpet.
-[*]Plne kompatibilni s [b]Inventory Compressorem[/b]: slisovane polozky zustavaji 1x1 i behem presunu.
 [*]Single-slot clipboard. Aktualni omezeni: obsah clipboardu neprezije save/quit (v1 neperzistuje).
 [/list]
 
@@ -223,19 +207,7 @@ Mod detekuje a respektuje tyto dalsi mody:
 
 [list]
 [*][b]Options menu[/b] (Options -> Mods) - kazda featura ma vlastni sekci s toggly a slidery. Zmeny se ulozi do [code]BepInEx/config/InferiusQoL/config.json[/code] a aplikuji runtime kde je to mozne.
-[*][b]Blacklist soubor[/b] v [code]BepInEx/plugins/InferiusQoL/Data/CompressorBlacklist.json[/code] - edituj ktery TechType Compressor nezmensuje.
 [*][b]Konzolove prikazy[/b] ([code]~[/code] klavesa): [code]qol_status[/code] pro prehled, [code]qol_log_level[/code] pro zmenu verbosity, dalsi.
-[/list]
-
-[size=4][b]Postup pred odinstalaci (dulezite)[/b][/size]
-
-[b]Inventory Compressor[/b] pouziva per-instance markery ulozene v JSON souboru. Pokud mod odinstalujes zatimco mas komprimovane polozky v inventari nebo skrinich, vanilla Subnautica se je pokusi vratit na puvodni (velkou) velikost - polozky ktere se nevejdou se mohou ztratit.
-
-Pred odinstalaci:
-[list]
-[*]Otevri konzoli ([code]~[/code]) a spust [code]qol_compressor_decompress_all[/code] pro vymazani markeru.
-[*]Uvolni misto v inventari a skrinich - pocitej s tim ze se veci zvetsi.
-[*]Save a reload. Polozky se rozbali na vanilla velikost. Co se nevejde ztrati se.
 [/list]
 
 [size=4][b]Pozadavky[/b][/size]

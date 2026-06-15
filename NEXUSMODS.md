@@ -15,7 +15,6 @@ A modular Quality-of-Life package for Subnautica. One mod, many improvements - a
 **Inventory**
 - **Enlarge player inventory** - add configurable rows/columns. Runtime updates when you move the slider.
 - **Bigger lockers** - resize vanilla Locker and Wall Locker to custom dimensions (default 6×8 / 4×5). Works both on newly-built and existing lockers.
-- **Inventory Compressor chip** *(Experimental, temporarily hidden from crafting since v0.3.1)* - equip in Chip slot to shrink every non-blacklisted item to 1×1. Persistent across save/load, base storage, vehicles. User-editable blacklist (fish, eggs, batteries, tanks). **Hidden from crafting by default** - toggle `Craftable (Experimental)` in Options or `spawn InferiusCompressor` in console. **Warning**: once equipped, compressed items get persistent markers in `compressed-items.json`. Uninstalling the mod without running `qol_compressor_decompress_all` first may cause unpredictable behavior / item loss. If you never equip the chip, no persistent data is created - safe to uninstall.
 
 **Backpacks** (3 tiers)
 - Equip in Chip slot for extra inventory rows. Progressive recipe chain: Small → Medium → Large. Each tier consumes the previous + new materials.
@@ -45,7 +44,6 @@ A modular Quality-of-Life package for Subnautica. One mod, many improvements - a
 **Locker Mover** *(since v0.2.0)*
 - Relocate full lockers without manually unloading every item. Point at a full Locker / Wall Locker / Waterproof Locker / Carryall, press the keybind (default `G`) - the contents move to an in-memory clipboard and the locker becomes empty (ready to deconstruct).
 - Point at a new empty locker of the same type and press the key again - contents drop back in.
-- Fully compatible with the **Inventory Compressor**: compressed items stay 1×1 throughout the move.
 - Single-slot clipboard. Current limitation: contents are lost on save/quit while the clipboard is non-empty (v1 does not persist).
 
 **AutoCraft** *(since v0.3.0, port of EasyCraft by Wintik)*
@@ -81,17 +79,7 @@ The mod detects and respects these other mods:
 ### Configuration
 
 - **Options menu** (Options → Mods) - each feature has its own section with toggles and sliders. Changes are saved to `BepInEx/config/InferiusQoL/config.json` and applied at runtime where possible.
-- **Blacklist file** at `BepInEx/plugins/InferiusQoL/Data/CompressorBlacklist.json` - edit which TechTypes the Compressor cannot shrink (fish, eggs, batteries, tanks by default).
 - **Console commands** (`~` key): `qol_status` for overview, `qol_log_level` to change verbosity, and more.
-
-### Uninstall procedure (important)
-
-The **Inventory Compressor** uses per-instance markers stored in a JSON file. If you uninstall the mod while compressed items are still in your inventory or lockers, vanilla Subnautica will try to place them at their original (large) sizes - items that don't fit can be lost.
-
-Before uninstalling:
-1. Open the console (`~`) and run `qol_compressor_decompress_all` to clear the markers.
-2. Free up space in your inventory and lockers - expect items to grow back to vanilla size.
-3. Save and reload. Items take their vanilla size. Any that don't fit are lost.
 
 ### Requirements
 
@@ -116,7 +104,6 @@ Built on top of BepInEx, Nautilus and Harmony. Localization contributors welcome
 **Inventář**
 - **Zvětšený inventář hráče** - přidání konfigurovatelných řádků/sloupců. Změna sliderů v Options se projeví ihned.
 - **Větší skříně** - mění vanilla Locker a Wall Locker na vlastní rozměry (default 6×8 / 4×5). Funguje na nově postavené i existující skříně.
-- **Inventory Compressor chip** *(Experimentální, od v0.3.1 dočasně skryt z craftingu)* - osaď do Chip slotu a všechny položky mimo blacklist se zmenší na 1×1. Perzistentní napříč save/load, skříněmi i vozidly. Uživatelsky editovatelný blacklist (ryby, vajíčka, baterie, lahve). **Dočasně skryt z craftingu** - lze zapnout v Options (`Craftable (Experimentální)` toggle) nebo spawnout `spawn InferiusCompressor` v konzoli. **Pozor**: po osazení a kompresi položek se vytvoří persistentní markery (`compressed-items.json`). Při odinstalaci modu bez předchozího `qol_compressor_decompress_all` může dojít k nepředvídatelnému chování / ztrátě položek. Pokud chip nikdy neosadíš, žádná persistentní data se nevytvoří - bezpečné k odinstalaci.
 
 **Batohy** (3 tiery)
 - Osazují se do Chip slotu, každý tier přidá extra řádky. Progresivní recept: Malý → Střední → Velký. Vyšší tier spotřebuje nižší + další materiály.
@@ -146,7 +133,6 @@ Built on top of BepInEx, Nautilus and Harmony. Localization contributors welcome
 **Stěhování skříní (Locker Mover)** *(od v0.2.0)*
 - Přesuň plnou skříň bez ručního vyndávání každé položky. Zaměř plný Locker / Wall Locker / Waterproof Locker / Carryall a stiskni klávesu (default `G`) - obsah se přesune do in-memory clipboardu, skříň zůstane prázdná (připravená k demontáži).
 - Zaměř novou prázdnou skříň stejného typu a stiskni klávesu znovu - obsah se přesype zpět.
-- Plně kompatibilní s **Inventory Compressorem**: slisované položky zůstávají 1×1 i během přesunu.
 - Single-slot clipboard. Aktuální omezení: obsah clipboardu nepřežije save/quit (v1 neperzistuje).
 
 **AutoCraft** *(od v0.3.0, port mod EasyCraft od Wintik)*
@@ -184,17 +170,7 @@ Mod detekuje a respektuje tyto další mody:
 ### Konfigurace
 
 - **Options menu** (Options → Mods) - každá featura má vlastní sekci s toggly a slidery. Změny se uloží do `BepInEx/config/InferiusQoL/config.json` a aplikují runtime kde je to možné.
-- **Blacklist soubor** v `BepInEx/plugins/InferiusQoL/Data/CompressorBlacklist.json` - edituj který TechType Compressor nezmenšuje.
 - **Konzolové příkazy** (`~` klávesa): `qol_status` pro přehled, `qol_log_level` pro změnu verbosity, další.
-
-### Postup před odinstalací (důležité)
-
-**Inventory Compressor** používá per-instance markery uložené v JSON souboru. Pokud mod odinstaluješ zatímco máš komprimované položky v inventáři nebo skříních, vanilla Subnautica se je pokusí vrátit na původní (velkou) velikost - položky, které se nevejdou, se mohou ztratit.
-
-Před odinstalací:
-1. Otevři konzoli (`~`) a spusť `qol_compressor_decompress_all` pro vymazání markerů.
-2. Uvolni místo v inventáři a skříních - počítej s tím, že se věci zvětší.
-3. Save a reload. Položky se rozbalí na vanilla velikost. Co se nevejde, ztratí se.
 
 ### Požadavky
 

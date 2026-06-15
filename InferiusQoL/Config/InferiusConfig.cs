@@ -188,25 +188,6 @@ public class InferiusConfig : ConfigFile
     public int RetrieverMinBasePowerPercent = 20;
 
     // =====================================================================
-    // Compressor
-    // =====================================================================
-
-    [Toggle("Enable Compressor (item press)", Order = 600)]
-    public bool CompressorEnabled = true;
-
-    // If false, the Compressor chip is not in the craft tree and is not in the PDA.
-    // The TechType is still registered so `spawn InferiusCompressor` works in the
-    // console. The feature is paused; existing compressed items still decompress.
-    [Toggle("  Craftable (Experimental)", Order = 603)]
-    public bool CompressorCraftable = false;
-
-    [Toggle("  Requires energy to compress", Order = 601)]
-    public bool CompressorRequiresEnergy = true;
-
-    [Slider("  Energy per compression (J)", 0, 100, DefaultValue = 10, Step = 1, Order = 602)]
-    public int CompressorEnergyCost = 10;
-
-    // =====================================================================
     // Tank Welder
     // =====================================================================
 

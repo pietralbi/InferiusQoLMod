@@ -12,7 +12,6 @@ public enum Category
     Backpack,
     Seamoth,
     Retriever,
-    Compressor,
     TankWelder,
     Battery,
     Teleport,

@@ -5,7 +5,6 @@
   "InferiusQoL.Tab.BackpackUpgrades": "Vylepšení batohů",
   "InferiusQoL.Tab.TankWelder": "Spojené lahve",
   "InferiusQoL.Tab.BatteryUpgrades": "Vylepšené baterie",
-  "InferiusQoL.Tab.Compressor": "Lis inventáře",
 
   "Debug verbosity": "Úroveň debug výpisu",
   "Enlarge player inventory": "Zvětšit inventář hráče",
@@ -43,11 +42,6 @@
   "Enable Retriever terminal": "Povolit Retriever terminál",
   "  Cost per retrieval (J)": "  Cena za vyzvednutí (J)",
   "  Min base power (%)": "  Min. energie základny (%)",
-
-  "Enable Compressor (item press)": "Povolit Lis (komprese itemů)",
-  "  Requires energy to compress": "  Vyžadovat energii ke kompresi",
-  "  Energy per compression (J)": "  Energie na kompresi (J)",
-  "  Craftable (Experimental)": "  Craftovatelný (Experimentální)",
 
   "Enable Tank Welder": "Povolit Spojování lahví",
   "  Tier 1 multiplier (%)": "  Tier 1 násobitel (%)",
@@ -110,7 +104,6 @@
   "InferiusQoL.Status.Backpacks": "Batohy:",
   "InferiusQoL.Status.SeamothTurbo": "Seamoth Turbo:",
   "InferiusQoL.Status.Retriever": "Retriever:",
-  "InferiusQoL.Status.Compressor": "Lis:",
   "InferiusQoL.Status.TankWelder": "Spojování lahví:",
   "InferiusQoL.Status.BatteryRework": "Rework baterií:",
   "InferiusQoL.Status.TeleportBeacon": "Teleport Beacon:",
@@ -164,9 +157,6 @@
   "Tooltip_InferiusHyperBattery": "Endgame baterie s nejvyšší kapacitou. Spotřebuje Ion baterii + Magnetite + Kyanite + Aerogel.",
   "InferiusHyperPowerCell": "Hyper Power Cell",
   "Tooltip_InferiusHyperPowerCell": "Endgame Power Cell s nejvyšší kapacitou. Spotřebuje 2 Hyper baterie.",
-
-  "InferiusCompressor": "Lis inventáře",
-  "Tooltip_InferiusCompressor": "Pokročilý chip, který zmenšuje položky v inventáři na 1x1 (kromě baterií, lahví, ryb a vajíček). Osaď do Chip slotu. Komprese zůstává i po odsazení chipu.",
 
   "InferiusTeleportBeacon": "Teleportační maják",
   "Tooltip_InferiusTeleportBeacon": "Stavitelné teleportační zařízení. Postav 2+ v různých základnách pro teleport mezi nimi. Kliknutím otevřeš UI - pojmenuj maják, vyber cíl, osaď efficiency chipy. Energetická cena závisí na vzdálenosti.",

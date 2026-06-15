@@ -45,7 +45,6 @@ public static class ConsoleCommands
         sb.AppendLine($"  {L.Get("InferiusQoL.Status.Backpacks"),-18} {OnOff(c.BackpacksEnabled)} (S/M/L rows = {c.BackpackSmallRows}/{c.BackpackMediumRows}/{c.BackpackLargeRows})");
         sb.AppendLine($"  {L.Get("InferiusQoL.Status.SeamothTurbo"),-18} {OnOff(c.SeamothTurboEnabled)} (MK1 {c.SeamothTurboMK1SpeedMultiplier:0.0}x/{c.SeamothTurboMK1EnergyMultiplier:0.0}x, MK2 {c.SeamothTurboMK2SpeedMultiplier:0.0}x/{c.SeamothTurboMK2EnergyMultiplier:0.0}x, MK3 {c.SeamothTurboMK3SpeedMultiplier:0.0}x/{c.SeamothTurboMK3EnergyMultiplier:0.0}x)");
         sb.AppendLine($"  {L.Get("InferiusQoL.Status.Retriever"),-18} {OnOff(c.RetrieverEnabled)} ({c.RetrieverActionCostJoules} J/item, min {c.RetrieverMinBasePowerPercent}% power)");
-        sb.AppendLine($"  {L.Get("InferiusQoL.Status.Compressor"),-18} {OnOff(c.CompressorEnabled)} (energy: {(c.CompressorRequiresEnergy ? c.CompressorEnergyCost + " J" : "off")})");
         sb.AppendLine($"  {L.Get("InferiusQoL.Status.TankWelder"),-18} {OnOff(c.TankWelderEnabled)} (T1 {c.TankWelderT1Multiplier:0.0}x / T2 {c.TankWelderT2Multiplier:0.0}x / T3 {c.TankWelderT3Multiplier:0.0}x / T4 {c.TankWelderT4Multiplier:0.0}x)");
         sb.AppendLine($"  {L.Get("InferiusQoL.Status.BatteryRework"),-18} {OnOff(c.BatteryReworkEnabled)} (RB{c.ReinforcedBatteryCapacity}/RPC{c.ReinforcedPowerCellCapacity}/HB{c.HyperBatteryCapacity}/HPC{c.HyperPowerCellCapacity})");
         sb.AppendLine($"  {L.Get("InferiusQoL.Status.TeleportBeacon"),-18} {OnOff(c.TeleportBeaconEnabled)} ({c.TeleportSourceCostJoules}+{c.TeleportTargetCostJoules} J, cd {c.TeleportCooldownSeconds}s, min {c.TeleportMinBasePowerPercent}%)");
@@ -78,22 +77,6 @@ public static class ConsoleCommands
 
     [ConsoleCommand("qol_teleport_list")]
     public static string QolTeleportList() => L.Get("InferiusQoL.Console.NotImplemented", "teleport_beacon");
-
-    /// <summary>
-    /// Safely decompresses every compressed item: finds them in the player's
-    /// inventory plus every StorageContainer in the scene, removes them from the
-    /// container, drops them as world loot near the player, and clears the marker.
-    /// On the next pickup, they are inserted at vanilla size.
-    ///
-    /// Use BEFORE uninstalling the mod. Otherwise vanilla Subnautica does not know
-    /// about the markers, and compressed items may not fit in their original place
-    /// during load.
-    /// </summary>
-    [ConsoleCommand("qol_compressor_decompress_all")]
-    public static string QolCompressorDecompressAll()
-    {
-        return InferiusQoL.Features.Compressor.CompressorDecompressAll.Run();
-    }
 
     private static string OnOff(bool v) => v ? L.Get("InferiusQoL.On") : L.Get("InferiusQoL.Off");
 }

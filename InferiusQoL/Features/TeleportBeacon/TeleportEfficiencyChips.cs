@@ -1,7 +1,6 @@
 namespace InferiusQoL.Features.TeleportBeacon;
 
 using System.Collections.Generic;
-using InferiusQoL.Config;
 using InferiusQoL.Logging;
 using Nautilus.Assets;
 using Nautilus.Assets.Gadgets;
@@ -104,10 +103,6 @@ public static class TeleportEfficiencyChips
         var crafting = prefab.SetRecipe(recipe)
             .WithFabricatorType(CraftTree.Type.Workbench)
             .WithCraftingTime(5f);
-        // CompressorMenu tab exists only with a radial menu; otherwise use root.
-        if (Plugin.HasRadialMenu && InferiusConfig.Instance.CompressorCraftable)
-            crafting.WithStepsToFabricatorTab("CompressorMenu");
-
         prefab.Register();
         return info.TechType;
     }

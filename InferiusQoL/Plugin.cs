@@ -10,7 +10,6 @@ using InferiusQoL.Console;
 using InferiusQoL.Features.BaseGlassHull;
 using InferiusQoL.Features.Backpacks;
 using InferiusQoL.Features.Batteries;
-using InferiusQoL.Features.Compressor;
 using InferiusQoL.Features.Flares;
 using InferiusQoL.Features.InventoryStacking;
 using InferiusQoL.Features.InventoryViewer;
@@ -105,14 +104,6 @@ public class Plugin : BaseUnityPlugin
             BatteryItems.Register();
         }
 
-        if (cfg.CompressorEnabled)
-        {
-            CompressorBlacklist.LoadFromJson();
-            CompressorSaveManager.Load();
-            CompressorItem.RegisterTabs();
-            CompressorItem.Register();
-        }
-
         if (cfg.TeleportBeaconEnabled)
         {
             TeleportBeaconSaveManager.Load();
@@ -156,8 +147,8 @@ public class Plugin : BaseUnityPlugin
         // Per-class try/catch instead of one large Harmony.PatchAll.
         // If one patch fails, such as when the target method does not exist,
         // the other patches still apply. Previously: one PatchAll -> one exception ->
-        // the rest of the patches never ran -> Compressor + InventoryResize failed
-        // silently -> compressed items were lost because they did not fit at vanilla size.
+        // the rest of the patches never ran -> later features could silently
+        // miss their patches.
         int ok = 0, failed = 0;
         foreach (var type in typeof(Plugin).Assembly.GetTypes())
         {

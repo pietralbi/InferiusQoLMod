@@ -52,11 +52,6 @@ Prompts for DALL-E, Midjourney, Stable Diffusion or similar generators to create
 **Hyper Power Cell** (`InferiusHyperPowerCell`)
 > [base style prompt] + massive endgame power cell, twin violet plasma cores, advanced wiring visible through transparent polymer housing
 
-### Compressor
-
-**Inventory Compressor Chip** (`InferiusCompressor`)
-> [base style prompt] + small circuit chip with compression wave pattern on top, silver-and-cyan holographic readout, diving equipment aesthetic
-
 ### Teleport
 
 **Teleport Beacon** (`InferiusTeleportBeacon`)
