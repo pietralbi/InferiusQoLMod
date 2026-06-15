@@ -54,6 +54,26 @@ internal static class AutoCraft_Constructable_Construct_Patch
     }
 }
 
+[HarmonyPatch(typeof(CrafterLogic), nameof(CrafterLogic.NotifyChanged))]
+internal static class AutoCraft_CrafterLogic_NotifyChanged_LinkedBatch_Patch
+{
+    [HarmonyPostfix]
+    public static void Postfix(CrafterLogic __instance, TechType techType)
+    {
+        AutoCraftMain.ApplyLinkedBatchMultiplier(__instance, techType);
+    }
+}
+
+[HarmonyPatch(typeof(CrafterLogic), nameof(CrafterLogic.ResetCrafter))]
+internal static class AutoCraft_CrafterLogic_ResetCrafter_LinkedBatch_Patch
+{
+    [HarmonyPostfix]
+    public static void Postfix(CrafterLogic __instance)
+    {
+        AutoCraftMain.ClearLinkedBatchMultiplier(__instance);
+    }
+}
+
 [HarmonyPatch]
 internal static class AutoCraft_uGUI_CraftingMenu_ActionAvailable_Patch
 {

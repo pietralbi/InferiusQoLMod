@@ -24,6 +24,7 @@ public static class AutoCraftMain
     public const float DefaultRecipeEnergyCost = 5f;
     private const float MESSAGE_COOLDOWN = 1f;
     private static float _lastMessageTime = 0f;
+    private static readonly Dictionary<CrafterLogic, int> _linkedBatchMultipliers = new Dictionary<CrafterLogic, int>();
 
     private static bool ShowMessage(string str)
     {
@@ -237,12 +238,53 @@ public static class AutoCraftMain
         {
             int originalNumCrafted = crafterLogic.numCrafted;
             crafterLogic.numCrafted = originalNumCrafted * desiredBatch;
+            RegisterLinkedBatchMultiplier(crafterLogic, techType, desiredBatch);
             QoLLog.Info(Category.AutoCraft,
                 $"{techType} batch x{desiredBatch}: numCrafted {originalNumCrafted} -> {crafterLogic.numCrafted}");
         }
 
         crafter.state = true;
         crafter.OnCraftingBegin(techType, duration);
+    }
+
+    internal static void RegisterLinkedBatchMultiplier(CrafterLogic logic, TechType techType, int batch)
+    {
+        if (logic == null || batch <= 1) return;
+
+        var linked = TechData.GetLinkedItems(techType);
+        if (linked == null || linked.Count == 0) return;
+
+        _linkedBatchMultipliers[logic] = batch;
+    }
+
+    internal static void ApplyLinkedBatchMultiplier(CrafterLogic logic, TechType techType)
+    {
+        if (logic == null) return;
+        if (techType == TechType.None)
+        {
+            ClearLinkedBatchMultiplier(logic);
+            return;
+        }
+        if (!_linkedBatchMultipliers.TryGetValue(logic, out var batch) || batch <= 1) return;
+        if (techType == logic.craftingTechType) return;
+
+        var linked = TechData.GetLinkedItems(logic.craftingTechType);
+        if (linked == null) return;
+        for (int i = 0; i < linked.Count; i++)
+        {
+            if (linked[i] != techType) continue;
+            int originalNumCrafted = logic.numCrafted;
+            logic.numCrafted = originalNumCrafted > 0 ? originalNumCrafted * batch : batch;
+            QoLLog.Info(Category.AutoCraft,
+                $"{logic.craftingTechType} linked output {techType} batch x{batch}: numCrafted {originalNumCrafted} -> {logic.numCrafted}");
+            return;
+        }
+    }
+
+    internal static void ClearLinkedBatchMultiplier(CrafterLogic logic)
+    {
+        if (logic != null)
+            _linkedBatchMultipliers.Remove(logic);
     }
 
     public static void ConstructorCraft(ConstructorInput crafter, TechType techType, float duration)
