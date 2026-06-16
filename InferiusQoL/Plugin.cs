@@ -10,6 +10,7 @@ using InferiusQoL.Console;
 using InferiusQoL.Features.BaseGlassHull;
 using InferiusQoL.Features.Backpacks;
 using InferiusQoL.Features.Batteries;
+using InferiusQoL.Features.ExosuitSpeed;
 using InferiusQoL.Features.Flares;
 using InferiusQoL.Features.InventoryStacking;
 using InferiusQoL.Features.InventoryViewer;
@@ -81,6 +82,12 @@ public class Plugin : BaseUnityPlugin
         // Register custom TechTypes in Awake, before the game creates the craft tree.
         if (cfg.SeamothTurboEnabled)
             SeamothTurboItems.Register();
+
+        if (cfg.ExosuitSpeedEnabled)
+            ExosuitSpeedItems.Register();
+
+        if (cfg.ExosuitJumpJetEnabled)
+            ExosuitJumpJetModule.Register();
 
         if (cfg.BackpacksEnabled && !HasBagEquipment)
         {

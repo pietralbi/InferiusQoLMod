@@ -20,6 +20,7 @@ public enum Category
     AutoCraft,
     ScannerRoom,
     MobileScanner,
+    Exosuit,
     BaseGlass,
     Coral
 }

@@ -2,6 +2,7 @@
   "InferiusQoL.ModName": "Inferius Quality of Life",
 
   "InferiusQoL.Tab.SeamothTurboUpgrades": "Turbo moduly Seamoth",
+  "InferiusQoL.Tab.ExosuitMobilityUpgrades": "Prawn Suit mobilita",
   "InferiusQoL.Tab.BackpackUpgrades": "Vylepšení batohů",
   "InferiusQoL.Tab.TankWelder": "Spojené lahve",
   "InferiusQoL.Tab.BatteryUpgrades": "Vylepšené baterie",
@@ -38,6 +39,18 @@
   "  MK3 speed (%)": "  MK3 rychlost (%)",
   "  MK3 energy drain (%)": "  MK3 spotřeba (%)",
   "  Surface falloff distance (m)": "  Útlum u hladiny (m)",
+  "Enable Prawn Suit Speed modules": "Povolit rychlostni moduly Prawn Suit",
+  "  Prawn MK1 speed (%)": "  Prawn MK1 rychlost (%)",
+  "  Prawn MK1 energy drain (%)": "  Prawn MK1 spotreba (%)",
+  "  Prawn MK2 speed (%)": "  Prawn MK2 rychlost (%)",
+  "  Prawn MK2 energy drain (%)": "  Prawn MK2 spotreba (%)",
+  "  Prawn MK3 speed (%)": "  Prawn MK3 rychlost (%)",
+  "  Prawn MK3 energy drain (%)": "  Prawn MK3 spotreba (%)",
+  "Enable Prawn Suit Jump Jet Upgrade MK2": "Povolit Prawn Suit Jump Jet Upgrade MK2",
+  "  Upgraded jet hover force (%)": "  Vylepsene trysky tah (%)",
+  "  Upgraded jet jump force (%)": "  Vylepsene trysky odraz (%)",
+  "  Upgraded jet air control (%)": "  Vylepsene trysky ovladani (%)",
+  "  Upgraded jet thrust drain (%)": "  Vylepsene trysky spotreba tahu (%)",
 
   "Enable Retriever terminal": "Povolit Retriever terminál",
   "  Cost per retrieval (J)": "  Cena za vyzvednutí (J)",
@@ -103,6 +116,8 @@
   "InferiusQoL.Status.BaseGlass": "Sklo základny:",
   "InferiusQoL.Status.Backpacks": "Batohy:",
   "InferiusQoL.Status.SeamothTurbo": "Seamoth Turbo:",
+  "InferiusQoL.Status.ExosuitSpeed": "Prawn rychlost:",
+  "InferiusQoL.Status.ExosuitJumpJet": "Prawn trysky:",
   "InferiusQoL.Status.Retriever": "Retriever:",
   "InferiusQoL.Status.TankWelder": "Spojování lahví:",
   "InferiusQoL.Status.BatteryRework": "Rework baterií:",
@@ -130,6 +145,21 @@
 
   "InferiusSeamothTurboMK3": "Seamoth Turbo Modul MK3",
   "Tooltip_InferiusSeamothTurboMK3": "Endgame turbo s nejvyšším zrychlením a spotřebou. Craft spotřebuje MK2 modul.",
+
+  "InferiusExosuitSpeedMK1": "Prawn Suit Speed Modul MK1",
+  "Tooltip_InferiusExosuitSpeedMK1": "Zakladni pasivni zrychleni pro Prawn Suit. Bonusy osazenych rychlostnich modulu se scitaji a zvysuji spotrebu.",
+
+  "InferiusExosuitSpeedMK2": "Prawn Suit Speed Modul MK2",
+  "Tooltip_InferiusExosuitSpeedMK2": "Vylepsene pasivni zrychleni pro Prawn Suit s vyssi spotrebou. Craft spotrebuje MK1 modul.",
+
+  "InferiusExosuitSpeedMK3": "Prawn Suit Speed Modul MK3",
+  "Tooltip_InferiusExosuitSpeedMK3": "Pokrocile pasivni zrychleni pro Prawn Suit s vysokou spotrebou. Craft spotrebuje MK2 modul.",
+
+  "ExosuitJetUpgradeModule": "Prawn Suit Jump Jet Upgrade MK1",
+  "Tooltip_ExosuitJetUpgradeModule": "Vylepsuje skokove trysky Prawn Suitu.",
+
+  "InferiusUpgradedJumpJetModule": "Prawn Suit Jump Jet Upgrade MK2",
+  "Tooltip_InferiusUpgradedJumpJetModule": "Silnejsi Prawn Suit trysky s vyssim tahem, lepsim ovladanim ve vzduchu a rychlejsi spotrebou thrust metru. Craft spotrebuje MK1 upgrade.",
 
   "InferiusBackpackSmall": "Malý batoh",
   "Tooltip_InferiusBackpackSmall": "Kompaktní batoh. Osaď do Chip slotu pro extra řádky inventáře. Doporučujeme SlotExtender.",

@@ -175,6 +175,63 @@ public class InferiusConfig : ConfigFile
     [JsonIgnore] public float SeamothTurboMK3EnergyMultiplier => SeamothTurboMK3EnergyPercent / 100f;
 
     // =====================================================================
+    // Exosuit speed
+    // =====================================================================
+
+    [Toggle("Enable Prawn Suit Speed modules", Order = 450)]
+    public bool ExosuitSpeedEnabled = true;
+
+    // Passive speed and energy multipliers. Installed modules stack additively by bonus.
+    [Slider("  Prawn MK1 speed (%)", 100, 500, DefaultValue = 125, Step = 5, Order = 451)]
+    public int ExosuitSpeedMK1Percent = 125;
+
+    [Slider("  Prawn MK1 energy drain (%)", 100, 1000, DefaultValue = 175, Step = 25, Order = 452)]
+    public int ExosuitSpeedMK1EnergyPercent = 175;
+
+    [Slider("  Prawn MK2 speed (%)", 100, 600, DefaultValue = 145, Step = 5, Order = 453)]
+    public int ExosuitSpeedMK2Percent = 145;
+
+    [Slider("  Prawn MK2 energy drain (%)", 100, 1500, DefaultValue = 250, Step = 25, Order = 454)]
+    public int ExosuitSpeedMK2EnergyPercent = 250;
+
+    [Slider("  Prawn MK3 speed (%)", 100, 700, DefaultValue = 165, Step = 5, Order = 455)]
+    public int ExosuitSpeedMK3Percent = 165;
+
+    [Slider("  Prawn MK3 energy drain (%)", 100, 2000, DefaultValue = 350, Step = 25, Order = 456)]
+    public int ExosuitSpeedMK3EnergyPercent = 350;
+
+    [JsonIgnore] public float ExosuitSpeedMK1Multiplier => ExosuitSpeedMK1Percent / 100f;
+    [JsonIgnore] public float ExosuitSpeedMK2Multiplier => ExosuitSpeedMK2Percent / 100f;
+    [JsonIgnore] public float ExosuitSpeedMK3Multiplier => ExosuitSpeedMK3Percent / 100f;
+    [JsonIgnore] public float ExosuitSpeedMK1EnergyMultiplier => ExosuitSpeedMK1EnergyPercent / 100f;
+    [JsonIgnore] public float ExosuitSpeedMK2EnergyMultiplier => ExosuitSpeedMK2EnergyPercent / 100f;
+    [JsonIgnore] public float ExosuitSpeedMK3EnergyMultiplier => ExosuitSpeedMK3EnergyPercent / 100f;
+
+    // =====================================================================
+    // Exosuit upgraded jump jets
+    // =====================================================================
+
+    [Toggle("Enable Prawn Suit Jump Jet Upgrade MK2", Order = 470)]
+    public bool ExosuitJumpJetEnabled = true;
+
+    [Slider("  Upgraded jet hover force (%)", 100, 250, DefaultValue = 120, Step = 5, Order = 471)]
+    public int ExosuitJumpJetHoverPercent = 120;
+
+    [Slider("  Upgraded jet jump force (%)", 100, 300, DefaultValue = 140, Step = 5, Order = 472)]
+    public int ExosuitJumpJetImpulsePercent = 140;
+
+    [Slider("  Upgraded jet air control (%)", 100, 250, DefaultValue = 150, Step = 5, Order = 473)]
+    public int ExosuitJumpJetAirControlPercent = 150;
+
+    [Slider("  Upgraded jet thrust drain (%)", 100, 600, DefaultValue = 250, Step = 25, Order = 474)]
+    public int ExosuitJumpJetThrustDrainPercent = 250;
+
+    [JsonIgnore] public float ExosuitJumpJetHoverMultiplier => ExosuitJumpJetHoverPercent / 100f;
+    [JsonIgnore] public float ExosuitJumpJetImpulseMultiplier => ExosuitJumpJetImpulsePercent / 100f;
+    [JsonIgnore] public float ExosuitJumpJetAirControlMultiplier => ExosuitJumpJetAirControlPercent / 100f;
+    [JsonIgnore] public float ExosuitJumpJetThrustDrainMultiplier => ExosuitJumpJetThrustDrainPercent / 100f;
+
+    // =====================================================================
     // Retriever
     // =====================================================================
 
@@ -375,8 +432,8 @@ public class InferiusConfig : ConfigFile
     [Toggle("  Show every TechType", Order = 1452)]
     public bool MobileResourceScannerShowAllTechTypes = false;
 
-    [Slider("  Range (m)", 10, 1000, DefaultValue = 250, Step = 10, Order = 1453)]
-    public int MobileResourceScannerRangeMeters = 500;
+    [Slider("  Range (m)", 10, 600, DefaultValue = 250, Step = 5, Order = 1453)]
+    public int MobileResourceScannerRangeMeters = 250;
 
     [Slider("  Scan interval (s)", 1, 60, DefaultValue = 10, Step = 1, Order = 1454)]
     public int MobileResourceScannerIntervalSeconds = 10;
@@ -384,7 +441,7 @@ public class InferiusConfig : ConfigFile
     [Slider("  Scanner energy use (%)", 0, 200, DefaultValue = 100, Step = 5, Order = 1455)]
     public int MobileResourceScannerEnergyUsePercent = 100;
 
-    [Slider("  Module range (m)", 10, 3000, DefaultValue = 500, Step = 10, Order = 1456)]
+    [Slider("  Module range (m)", 10, 1000, DefaultValue = 500, Step = 10, Order = 1456)]
     public int MobileResourceScannerModuleRangeMeters = 500;
 
     [Slider("  Module scan interval (s)", 1, 60, DefaultValue = 10, Step = 1, Order = 1457)]

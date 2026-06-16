@@ -30,6 +30,14 @@ Prompts for DALL-E, Midjourney, Stable Diffusion or similar generators to create
 **Seamoth Turbo MK3** (`InferiusSeamothTurboMK3`)
 > [base style prompt] + endgame vehicle module, triple plasma cores glowing white-hot, obsidian black housing, precursor-tech highlights, "MK3" glowing inscription
 
+### Prawn Suit Speed Modules
+
+**Prawn Suit Speed MK1/MK2/MK3** (`InferiusExosuitSpeedMK1-3`, files `ExosuitSpeedMK1.png`, `ExosuitSpeedMK2.png`, `ExosuitSpeedMK3.png`)
+> [base style prompt] + rugged Prawn Suit vehicle upgrade module cartridge, reinforced hydraulic piston detail, yellow industrial exosuit accents, cyan power conduits, progressively more complex circuitry for higher tiers
+
+**Prawn Suit Jump Jet Upgrade MK2** (`InferiusUpgradedJumpJetModule`, file `UpgradedJumpJetModule.png`)
+> [base style prompt] + heavy-duty Prawn Suit jump jet module, twin compact thruster nozzles, yellow industrial exosuit casing, kyanite-blue exhaust glow, reinforced titanium brackets
+
 ### Merged Tanks
 
 **Merged Ultra Tank T1/T2/T3** (`InferiusMergedTankT1-3`)

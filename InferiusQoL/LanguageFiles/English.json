@@ -2,6 +2,7 @@
   "InferiusQoL.ModName": "Inferius Quality of Life",
 
   "InferiusQoL.Tab.SeamothTurboUpgrades": "Seamoth Turbo Upgrades",
+  "InferiusQoL.Tab.ExosuitMobilityUpgrades": "Prawn Suit Mobility Upgrades",
   "InferiusQoL.Tab.BackpackUpgrades": "Backpack Upgrades",
   "InferiusQoL.Tab.TankWelder": "Merged Tanks",
   "InferiusQoL.Tab.BatteryUpgrades": "Battery Upgrades",
@@ -43,6 +44,18 @@
   "  MK3 speed (%)": "  MK3 speed (%)",
   "  MK3 energy drain (%)": "  MK3 energy drain (%)",
   "  Surface falloff distance (m)": "  Surface falloff distance (m)",
+  "Enable Prawn Suit Speed modules": "Enable Prawn Suit Speed modules",
+  "  Prawn MK1 speed (%)": "  Prawn MK1 speed (%)",
+  "  Prawn MK1 energy drain (%)": "  Prawn MK1 energy drain (%)",
+  "  Prawn MK2 speed (%)": "  Prawn MK2 speed (%)",
+  "  Prawn MK2 energy drain (%)": "  Prawn MK2 energy drain (%)",
+  "  Prawn MK3 speed (%)": "  Prawn MK3 speed (%)",
+  "  Prawn MK3 energy drain (%)": "  Prawn MK3 energy drain (%)",
+  "Enable Prawn Suit Jump Jet Upgrade MK2": "Enable Prawn Suit Jump Jet Upgrade MK2",
+  "  Upgraded jet hover force (%)": "  Upgraded jet hover force (%)",
+  "  Upgraded jet jump force (%)": "  Upgraded jet jump force (%)",
+  "  Upgraded jet air control (%)": "  Upgraded jet air control (%)",
+  "  Upgraded jet thrust drain (%)": "  Upgraded jet thrust drain (%)",
   "Enable Retriever terminal": "Enable Retriever terminal",
   "  Cost per retrieval (J)": "  Cost per retrieval (J)",
   "  Min base power (%)": "  Min base power (%)",
@@ -106,6 +119,8 @@
   "InferiusQoL.Status.BaseGlass": "BaseGlass:",
   "InferiusQoL.Status.Backpacks": "Backpacks:",
   "InferiusQoL.Status.SeamothTurbo": "SeamothTurbo:",
+  "InferiusQoL.Status.ExosuitSpeed": "PrawnSpeed:",
+  "InferiusQoL.Status.ExosuitJumpJet": "PrawnJets:",
   "InferiusQoL.Status.Retriever": "Retriever:",
   "InferiusQoL.Status.TankWelder": "TankWelder:",
   "InferiusQoL.Status.BatteryRework": "BatteryRework:",
@@ -133,6 +148,21 @@
 
   "InferiusSeamothTurboMK3": "Seamoth Turbo Module MK3",
   "Tooltip_InferiusSeamothTurboMK3": "Advanced turbo with the highest boost and heaviest drain. Consumes a MK2 module during crafting.",
+
+  "InferiusExosuitSpeedMK1": "Prawn Suit Speed Module MK1",
+  "Tooltip_InferiusExosuitSpeedMK1": "Basic passive speed boost for the Prawn Suit. Installed speed module bonuses stack and increase engine drain.",
+
+  "InferiusExosuitSpeedMK2": "Prawn Suit Speed Module MK2",
+  "Tooltip_InferiusExosuitSpeedMK2": "Improved passive speed boost for the Prawn Suit with higher engine drain. Consumes a MK1 module during crafting.",
+
+  "InferiusExosuitSpeedMK3": "Prawn Suit Speed Module MK3",
+  "Tooltip_InferiusExosuitSpeedMK3": "Advanced passive speed boost for the Prawn Suit with heavy engine drain. Consumes a MK2 module during crafting.",
+
+  "ExosuitJetUpgradeModule": "Prawn Suit Jump Jet Upgrade MK1",
+  "Tooltip_ExosuitJetUpgradeModule": "Enhances the Prawn Suit's jump jets.",
+
+  "InferiusUpgradedJumpJetModule": "Prawn Suit Jump Jet Upgrade MK2",
+  "Tooltip_InferiusUpgradedJumpJetModule": "Stronger Prawn Suit jump jets with higher lift, better air control, and faster thrust-meter consumption.",
 
   "InferiusBackpackSmall": "Small Backpack",
   "Tooltip_InferiusBackpackSmall": "A compact backpack. Equip in a Chip slot to gain extra inventory rows. SlotExtender recommended.",
