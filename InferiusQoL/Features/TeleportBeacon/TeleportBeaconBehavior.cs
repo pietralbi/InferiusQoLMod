@@ -1,20 +1,19 @@
 namespace InferiusQoL.Features.TeleportBeacon;
 
 using System.Collections.Generic;
+using System.Linq;
 using InferiusQoL.Config;
 using InferiusQoL.Logging;
 using UnityEngine;
 
 /// <summary>
-/// MonoBehaviour on each spawned Teleport Beacon. On interaction, opens the IMGUI
-/// UI (TeleportBeaconUI) with a destination list and naming input.
-///
-/// Per-beacon data (name, efficiency tier) persists in TeleportBeaconSaveManager,
-/// stored as JSON beside the DLL with UniqueIdentifier.Id as the key.
+/// MonoBehaviour on each spawned Teleport Beacon. It owns destination discovery,
+/// route quoting, power validation, and final player placement.
 /// </summary>
 public class TeleportBeaconBehavior : MonoBehaviour, IHandTarget
 {
     public static readonly List<TeleportBeaconBehavior> All = new List<TeleportBeaconBehavior>();
+    private const float EnergyEpsilon = 0.001f;
 
     public float cooldownUntil = 0f;
 
@@ -24,6 +23,17 @@ public class TeleportBeaconBehavior : MonoBehaviour, IHandTarget
 
     public TeleportBeaconSaveManager.BeaconData Data =>
         TeleportBeaconSaveManager.GetOrCreate(Id);
+
+    public bool IsConstructed
+    {
+        get
+        {
+            var constructable = GetComponent<Constructable>();
+            return constructable == null || constructable.constructed;
+        }
+    }
+
+    public bool IsUsable => isActiveAndEnabled && IsConstructed;
 
     private void OnEnable()
     {
@@ -38,7 +48,7 @@ public class TeleportBeaconBehavior : MonoBehaviour, IHandTarget
 
     public void OnHandHover(GUIHand hand)
     {
-        if (!InferiusConfig.Instance.TeleportBeaconEnabled) return;
+        if (!InferiusConfig.Instance.TeleportBeaconEnabled || !IsConstructed) return;
 
         HandReticle.main.SetIcon(HandReticle.IconType.Interact);
         HandReticle.main.SetText(HandReticle.TextType.Hand, GetHoverText(), false);
@@ -46,21 +56,21 @@ public class TeleportBeaconBehavior : MonoBehaviour, IHandTarget
 
     public void OnHandClick(GUIHand hand)
     {
-        if (!InferiusConfig.Instance.TeleportBeaconEnabled) return;
+        if (!InferiusConfig.Instance.TeleportBeaconEnabled || !IsConstructed) return;
         _ui?.Show();
     }
 
     public string GetHoverText()
     {
         var name = Data.name;
-        return All.Count > 1 ? $"Open {name}" : $"{name} (no other beacons)";
+        return GetDestinations(this).Count > 0 ? $"Open {name}" : $"{name} (no other beacons)";
     }
 
     public bool IsOnCooldown(out int secondsRemaining)
     {
         if (Time.time < cooldownUntil)
         {
-            secondsRemaining = (int)(cooldownUntil - Time.time);
+            secondsRemaining = Mathf.CeilToInt(cooldownUntil - Time.time);
             return true;
         }
         secondsRemaining = 0;
@@ -70,69 +80,31 @@ public class TeleportBeaconBehavior : MonoBehaviour, IHandTarget
     public bool TryTeleportTo(TeleportBeaconBehavior target, out string failReason)
     {
         failReason = "";
-        var cfg = InferiusConfig.Instance;
 
-        if (IsOnCooldown(out int cd))
+        if (target == null || target == this || !target.IsUsable)
         {
-            failReason = $"Cooldown {cd}s";
+            failReason = "Invalid destination";
             return false;
         }
 
-        var thisRelay = GetComponentInParent<PowerRelay>();
-        var targetRelay = target.GetComponentInParent<PowerRelay>();
+        if (!TryCreateQuote(target, out var quote, out failReason))
+            return false;
 
-        // Free teleport: Creative/Freedom mode (vanilla GameModeUtils.RequiresPower
-        // = false) OR user-toggle TeleportAlwaysFree. Skip power check + drain.
-        bool freeMode = cfg.TeleportAlwaysFree || !GameModeUtils.RequiresPower();
+        if (!quote.Free && !ConsumePlannedEnergy(quote, out failReason))
+            return false;
 
-        if (!freeMode)
-        {
-            if (!HasEnoughPower(thisRelay, cfg.TeleportMinBasePowerPercent))
-            {
-                failReason = "Source base power too low";
-                return false;
-            }
-            if (!HasEnoughPower(targetRelay, cfg.TeleportMinBasePowerPercent))
-            {
-                failReason = "Target base power too low";
-                return false;
-            }
-        }
-
-        var distance = Vector3.Distance(transform.position, target.transform.position);
-        var distanceCost = (distance / 100f) * cfg.TeleportCostPerHundredMeters;
-        var baseCost = cfg.TeleportSourceCostJoules + cfg.TeleportTargetCostJoules + distanceCost;
-
-        // Apply the efficiency chip multiplier, using the highest tier from either beacon.
-        var maxTier = System.Math.Max(Data.efficiencyTier, target.Data.efficiencyTier);
-        var efficiencyMult = cfg.GetEfficiencyMultiplier(maxTier);
-        baseCost *= efficiencyMult;
-
-        var totalSourceCost = baseCost * 0.5f;
-        var totalTargetCost = baseCost * 0.5f;
-
-        if (!freeMode)
-        {
-            DrainPower(thisRelay, totalSourceCost);
-            DrainPower(targetRelay, totalTargetCost);
-        }
-
-        // Teleport destination = a little in front of the target beacon, so the
-        // player lands at a consistent spot beside the beacon instead of inside/on it.
         var targetT = target.transform;
         var destination = targetT.position + targetT.forward * 2f + Vector3.up * 1f;
+        var rotation = Quaternion.LookRotation(-targetT.forward);
 
         var player = Player.main;
         if (player != null)
         {
-            player.SetPosition(destination);
+            player.SetPosition(destination, rotation);
 
-            // Look back toward the beacon
-            player.transform.rotation = Quaternion.LookRotation(-targetT.forward);
-
-            // Detect target sub so Subnautica knows the player is not in swim mode.
             var targetSub = FindSubAt(destination) ?? target.GetComponentInParent<SubRoot>();
-            player.currentSub = targetSub;
+            player.SetCurrentSub(targetSub, true);
+            player.OnPlayerPositionCheat();
 
             if (player.rigidBody != null)
             {
@@ -141,25 +113,90 @@ public class TeleportBeaconBehavior : MonoBehaviour, IHandTarget
             }
         }
 
+        var cfg = InferiusConfig.Instance;
         cooldownUntil = Time.time + cfg.TeleportCooldownSeconds;
         target.cooldownUntil = Time.time + cfg.TeleportCooldownSeconds;
 
         QoLLog.Info(Category.Teleport,
-            $"Teleport '{Data.name}' -> '{target.Data.name}' ({distance:0}m, {totalSourceCost + totalTargetCost:0} J total)");
+            $"Teleport '{Data.name}' -> '{target.Data.name}' ({quote.Distance:0}m, {quote.TotalCost:0} J total)");
         return true;
     }
 
     public float EstimateCost(TeleportBeaconBehavior target)
     {
-        var cfg = InferiusConfig.Instance;
-        if (cfg.TeleportAlwaysFree || !GameModeUtils.RequiresPower()) return 0f;
+        return TryCreateQuote(target, out var quote, out _) ? quote.TotalCost : 0f;
+    }
 
+    public bool TryCreateQuote(TeleportBeaconBehavior target, out TeleportQuote quote, out string failReason)
+    {
+        quote = default;
+        failReason = "";
+        var cfg = InferiusConfig.Instance;
+
+        if (IsOnCooldown(out int cd))
+        {
+            failReason = $"Cooldown {cd}s";
+            return false;
+        }
+
+        if (target.IsOnCooldown(out int targetCd))
+        {
+            failReason = $"Target cooldown {targetCd}s";
+            return false;
+        }
+
+        var freeMode = cfg.TeleportAlwaysFree || !GameModeUtils.RequiresPower();
+        var sourceRelay = GetComponentInParent<PowerRelay>();
+        var targetRelay = target.GetComponentInParent<PowerRelay>();
         var distance = Vector3.Distance(transform.position, target.transform.position);
         var distanceCost = (distance / 100f) * cfg.TeleportCostPerHundredMeters;
-        var base_ = cfg.TeleportSourceCostJoules + cfg.TeleportTargetCostJoules + distanceCost;
+        var sourceCost = cfg.TeleportSourceCostJoules + (distanceCost * 0.5f);
+        var targetCost = cfg.TeleportTargetCostJoules + (distanceCost * 0.5f);
 
-        var maxTier = System.Math.Max(Data.efficiencyTier, target.Data.efficiencyTier);
-        return base_ * cfg.GetEfficiencyMultiplier(maxTier);
+        sourceCost *= cfg.GetEfficiencyMultiplier(Data.efficiencyTier);
+        targetCost *= cfg.GetEfficiencyMultiplier(target.Data.efficiencyTier);
+
+        if (freeMode)
+        {
+            quote = new TeleportQuote(distance, 0f, 0f, null, null, true);
+            return true;
+        }
+
+        if (!HasMinimumPower(sourceRelay, cfg.TeleportMinBasePowerPercent))
+        {
+            failReason = "Source base power too low";
+            return false;
+        }
+
+        if (!HasMinimumPower(targetRelay, cfg.TeleportMinBasePowerPercent))
+        {
+            failReason = "Target base power too low";
+            return false;
+        }
+
+        quote = new TeleportQuote(distance, sourceCost, targetCost, sourceRelay, targetRelay, false);
+        if (!HasPlannedEnergy(quote, out var missingEnergy))
+        {
+            failReason = $"Need {missingEnergy:0} more energy";
+            return false;
+        }
+
+        return true;
+    }
+
+    public string GetDestinationLabel(TeleportBeaconBehavior target)
+    {
+        var distanceText = GetDistanceDirectionText(transform.position, target.transform.position);
+        var cost = EstimateCost(target);
+        return $"{target.Data.name}\n{distanceText}, {cost:0} J";
+    }
+
+    public static List<TeleportBeaconBehavior> GetDestinations(TeleportBeaconBehavior source)
+    {
+        return All
+            .Where(b => b != null && b != source && b.IsUsable)
+            .OrderBy(b => (source.transform.position - b.transform.position).sqrMagnitude)
+            .ToList();
     }
 
     private static SubRoot? FindSubAt(Vector3 position)
@@ -174,17 +211,121 @@ public class TeleportBeaconBehavior : MonoBehaviour, IHandTarget
         return null;
     }
 
-    public static bool HasEnoughPower(PowerRelay? relay, float minPercent)
+    public static bool HasMinimumPower(PowerRelay? relay, float minPercent)
     {
-        if (relay == null) return true;
+        if (relay == null) return false;
         if (relay.GetMaxPower() <= 0f) return false;
         var ratio = relay.GetPower() / relay.GetMaxPower() * 100f;
         return ratio >= minPercent;
     }
 
-    public static void DrainPower(PowerRelay? relay, float amount)
+    private static bool HasPlannedEnergy(TeleportQuote quote, out float missingEnergy)
     {
-        if (relay == null || amount <= 0f) return;
-        relay.ConsumeEnergy(amount, out _);
+        missingEnergy = 0f;
+        var reservations = new Dictionary<PowerRelay, float>();
+        Reserve(quote.SourceRelay, quote.SourceCost, reservations, ref missingEnergy);
+        Reserve(quote.TargetRelay, quote.TargetCost, reservations, ref missingEnergy);
+        return missingEnergy <= EnergyEpsilon;
+    }
+
+    private static void Reserve(PowerRelay? relay, float amount, Dictionary<PowerRelay, float> reservations, ref float missingEnergy)
+    {
+        if (amount <= EnergyEpsilon) return;
+        if (relay == null)
+        {
+            missingEnergy += amount;
+            return;
+        }
+
+        reservations.TryGetValue(relay, out var reserved);
+        var available = Mathf.Max(0f, relay.GetPower() - reserved);
+        if (available + EnergyEpsilon < amount)
+        {
+            missingEnergy += amount - available;
+            reservations[relay] = relay.GetPower();
+            return;
+        }
+
+        reservations[relay] = reserved + amount;
+    }
+
+    private static bool ConsumePlannedEnergy(TeleportQuote quote, out string failReason)
+    {
+        failReason = "";
+        return Consume(quote.SourceRelay, quote.SourceCost, ref failReason)
+            && Consume(quote.TargetRelay, quote.TargetCost, ref failReason);
+    }
+
+    private static bool Consume(PowerRelay? relay, float amount, ref string failReason)
+    {
+        if (amount <= EnergyEpsilon) return true;
+        if (relay == null)
+        {
+            failReason = "Beacon is not connected to power";
+            return false;
+        }
+
+        relay.ConsumeEnergy(amount, out var consumed);
+        if (consumed + EnergyEpsilon >= amount) return true;
+
+        failReason = $"Need {amount - consumed:0} more energy";
+        return false;
+    }
+
+    private static string GetDistanceDirectionText(Vector3 source, Vector3 destination)
+    {
+        var direction = destination - source;
+        var distance = Mathf.RoundToInt(direction.magnitude);
+        var horizontal = new Vector2(direction.x, direction.z);
+        var bearing = GetCompassDirection(horizontal);
+        var vertical = Mathf.RoundToInt(Mathf.Abs(direction.y));
+        var height = vertical > 0 ? $" ({vertical}m {(direction.y > 0f ? "up" : "down")})" : "";
+        return $"{distance}m {bearing}{height}";
+    }
+
+    private static string GetCompassDirection(Vector2 direction)
+    {
+        if (direction.sqrMagnitude <= 0.01f) return "nearby";
+
+        var angle = Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg;
+        if (angle < 0f) angle += 360f;
+
+        string[] directions =
+        {
+            "N", "NNE", "NE", "ENE",
+            "E", "ESE", "SE", "SSE",
+            "S", "SSW", "SW", "WSW",
+            "W", "WNW", "NW", "NNW",
+        };
+        var index = Mathf.RoundToInt(angle / 22.5f) % directions.Length;
+        return directions[index];
+    }
+
+    public readonly struct TeleportQuote
+    {
+        public readonly float Distance;
+        public readonly float SourceCost;
+        public readonly float TargetCost;
+        public readonly PowerRelay? SourceRelay;
+        public readonly PowerRelay? TargetRelay;
+        public readonly bool Free;
+
+        public float TotalCost => SourceCost + TargetCost;
+
+        public TeleportQuote(
+            float distance,
+            float sourceCost,
+            float targetCost,
+            PowerRelay? sourceRelay,
+            PowerRelay? targetRelay,
+            bool free)
+        {
+            Distance = distance;
+            SourceCost = sourceCost;
+            TargetCost = targetCost;
+            SourceRelay = sourceRelay;
+            TargetRelay = targetRelay;
+            Free = free;
+        }
     }
 }

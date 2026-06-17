@@ -63,7 +63,7 @@ Prompts for DALL-E, Midjourney, Stable Diffusion or similar generators to create
 ### Teleport
 
 **Teleport Beacon** (`InferiusTeleportBeacon`)
-> [base style prompt] + miniature Aurora spaceship model on metal base, glowing cyan energy ring beneath, beacon transmitter styling
+> [base style prompt] + compact sci-fi teleport transmitter tower, glowing cyan energy ring beneath, power beacon styling
 
 **Teleport Efficiency Chip MK1** (`InferiusTeleportEfficiencyMK1`)
 > [base style prompt] + small circuit chip with single cyan flow line pattern, silver casing, "MK1" marking

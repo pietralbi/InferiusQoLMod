@@ -35,9 +35,9 @@ A modular Quality-of-Life package for Subnautica. One mod, many improvements - a
 - **Hyper Battery / Power Cell** (default 1500/3000) - endgame tier in Modification Station, consumes Ion Battery/Cell in recipe.
 
 **Teleport Beacon**
-- Buildable interior piece in Habitat Builder. Uses the Aurora mini-model (Starship Souvenir mesh).
+- Late-game interior piece in Habitat Builder, unlocked from the Nuclear Reactor blueprint. Uses a Power Transmitter-style beacon model.
 - Click the beacon to open a menu: rename it, see all other beacons with distance + energy cost, teleport to any of them.
-- Energy cost is distance-based (base cost + per-100m factor).
+- Energy cost is distance-based (base cost + per-100m factor). Recipe uses late-game power/precursor materials.
 - **3 Efficiency Chips** (MK1/MK2/MK3) - craft them and install directly in the beacon UI. Each tier reduces teleport cost (default 75% / 50% / 25% of base).
 - Teleport drops you exactly 2m in front of the target beacon, facing it - consistent landing.
 

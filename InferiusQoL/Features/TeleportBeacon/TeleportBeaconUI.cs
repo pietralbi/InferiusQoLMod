@@ -91,18 +91,11 @@ public class TeleportBeaconUI : MonoBehaviour
 
         _scrollPosition = GUILayout.BeginScrollView(_scrollPosition, GUILayout.Height(280));
 
-        var otherBeacons = TeleportBeaconBehavior.All;
-        int otherCount = 0;
+        var otherBeacons = TeleportBeaconBehavior.GetDestinations(_beacon);
         foreach (var b in otherBeacons)
         {
-            if (b == null || b == _beacon) continue;
-            otherCount++;
-
-            var dist = Vector3.Distance(_beacon.transform.position, b.transform.position);
-            var cost = _beacon.EstimateCost(b);
-
             GUILayout.BeginHorizontal(GUI.skin.box);
-            GUILayout.Label($"{b.Data.name}\n{dist:0}m, {cost:0} J", GUILayout.Width(330));
+            GUILayout.Label(_beacon.GetDestinationLabel(b), GUILayout.Width(330));
             if (GUILayout.Button("Teleport", GUILayout.Width(100), GUILayout.Height(40)))
             {
                 if (_beacon.TryTeleportTo(b, out string reason))
@@ -118,7 +111,7 @@ public class TeleportBeaconUI : MonoBehaviour
             GUILayout.Space(5);
         }
 
-        if (otherCount == 0)
+        if (otherBeacons.Count == 0)
         {
             GUILayout.Label("No other beacons exist. Build another one elsewhere.");
         }
@@ -209,11 +202,16 @@ public class TeleportBeaconUI : MonoBehaviour
             return;
         }
 
-        // Remove = destroy chip; the player crafts a new one if needed again.
+        if (!TeleportEfficiencyChips.TryGiveChipToPlayer(tier))
+        {
+            _statusMessage = "Inventory full";
+            return;
+        }
+
         var data = _beacon.Data;
         data.efficiencyTier = 0;
         TeleportBeaconSaveManager.Update(data);
 
-        _statusMessage = $"Removed MK{tier} chip (discarded)";
+        _statusMessage = $"Removed MK{tier} chip";
     }
 }

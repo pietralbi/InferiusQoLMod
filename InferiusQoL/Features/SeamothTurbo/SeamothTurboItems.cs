@@ -95,6 +95,13 @@ public static class SeamothTurboItems
         foreach (var definition in RegistrationOrder)
             SetTechType(definition.Tier, RegisterTier(definition));
 
+        InferiusQoL.CreativeModeUnlocks.UnlockOnStart(
+            Category.Seamoth,
+            "Seamoth Turbo tiers",
+            MK1,
+            MK2,
+            MK3);
+
         QoLLog.Info(Category.Seamoth,
             $"Registered Seamoth Turbo tiers: MK1={MK1}, MK2={MK2}, MK3={MK3}");
     }

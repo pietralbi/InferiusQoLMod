@@ -189,7 +189,7 @@
   "Tooltip_InferiusHyperPowerCell": "Endgame Power Cell s nejvyšší kapacitou. Spotřebuje 2 Hyper baterie.",
 
   "InferiusTeleportBeacon": "Teleportační maják",
-  "Tooltip_InferiusTeleportBeacon": "Stavitelné teleportační zařízení. Postav 2+ v různých základnách pro teleport mezi nimi. Kliknutím otevřeš UI - pojmenuj maják, vyber cíl, osaď efficiency chipy. Energetická cena závisí na vzdálenosti.",
+  "Tooltip_InferiusTeleportBeacon": "Late-game teleportační zařízení odemčené z blueprintu Nuclear Reactor. Postav 2+ v různých základnách pro teleport mezi nimi. Energetická cena závisí na vzdálenosti.",
 
   "InferiusTeleportEfficiencyMK1": "Teleport Efficiency Chip MK1",
   "Tooltip_InferiusTeleportEfficiencyMK1": "Osaď do teleportačního majáku pro snížení energetické ceny (default 75% z plné ceny). Craft ve Vylepšovací stanici.",

@@ -60,6 +60,10 @@ public static class ExosuitJumpJetModule
 
         prefab.Register();
         TechType = info.TechType;
+        InferiusQoL.CreativeModeUnlocks.UnlockOnStart(
+            Category.Exosuit,
+            "Prawn Suit Jump Jet Upgrade MK2",
+            TechType);
         CraftDataHandler.SetBackgroundType(TechType, CraftData.BackgroundType.Normal);
 
         QoLLog.Info(Category.Exosuit, $"Registered Prawn Suit Jump Jet Upgrade MK2 as {TechType}");

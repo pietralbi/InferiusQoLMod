@@ -76,6 +76,13 @@ public static class ExosuitSpeedItems
         foreach (var definition in RegistrationOrder)
             SetTechType(definition.Tier, RegisterTier(definition));
 
+        InferiusQoL.CreativeModeUnlocks.UnlockOnStart(
+            Category.Exosuit,
+            "Prawn Suit Speed tiers",
+            MK1,
+            MK2,
+            MK3);
+
         QoLLog.Info(Category.Exosuit,
             $"Registered Exosuit Speed tiers: MK1={MK1}, MK2={MK2}, MK3={MK3}");
     }

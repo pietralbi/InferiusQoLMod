@@ -10,13 +10,17 @@ using Nautilus.Handlers;
 using UnityEngine;
 
 /// <summary>
-/// Teleport Beacon: buildable interior piece cloned from vanilla StarshipSouvenir
-/// (Aurora minimodel). Buildable with the Habitat Builder and stationary after
-/// placement. Clicking the beacon starts teleport to the nearest other beacon.
+/// Teleport Beacon: buildable interior piece cloned from vanilla PowerTransmitter.
+/// It keeps the transmitter/beacon silhouette but replaces the vanilla power-link
+/// behavior with the teleport menu.
 /// </summary>
 public static class TeleportBeaconItem
 {
     public const string ClassId = "InferiusTeleportBeacon";
+    private const string BaseTexture = "Teleport_Base.png";
+    private const string IllumTexture = "Teleport_Illum.png";
+    private const string NormalTexture = "Teleport_Norm.png";
+
     public static TechType TechType { get; private set; } = TechType.None;
 
     public static void Register()
@@ -30,28 +34,18 @@ public static class TeleportBeaconItem
 
         var prefab = new CustomPrefab(info);
 
-        // StarshipSouvenir is not buildable in this Subnautica version; it is only
-        // pickupable decoration. Clone Bench instead, a reliable buildable interior
-        // piece. A custom Aurora mini model would require an asset bundle and was
-        // deferred for later.
-        var cloneTemplate = new CloneTemplate(info, TechType.Bench)
+        var cloneTemplate = new CloneTemplate(info, TechType.PowerTransmitter)
         {
             ModifyPrefab = (obj) =>
             {
-                // Remove the vanilla Bench component (sit interaction) so our
-                // TeleportBeaconBehavior can take over the IHandTarget hook.
-                var bench = obj.GetComponent<Bench>();
-                if (bench != null)
-                    Object.DestroyImmediate(bench);
-
-                // Remove sit-related objects (trigger collider for sitting, sit points).
-                // If a "SitPoint" child exists, remove it.
-                var sitPoint = obj.transform.Find("SitPoint");
-                if (sitPoint != null)
-                    Object.DestroyImmediate(sitPoint.gameObject);
+                var powerTransmitter = obj.GetComponent("PowerTransmitter") as Component;
+                if (powerTransmitter != null)
+                    Object.DestroyImmediate(powerTransmitter);
 
                 if (obj.GetComponent<TeleportBeaconBehavior>() == null)
                     obj.AddComponent<TeleportBeaconBehavior>();
+
+                ApplySkin(obj);
 
                 // Override TechTag + Constructable techType to our custom type; the clone inherited vanilla.
                 var techTag = obj.GetComponent<TechTag>();
@@ -81,6 +75,7 @@ public static class TeleportBeaconItem
         prefab.SetGameObject(cloneTemplate);
 
         prefab.SetPdaGroupCategory(TechGroup.InteriorPieces, TechCategory.InteriorPiece);
+        prefab.SetUnlock(TechType.NuclearReactorBlueprint);
 
         // Habitat Builder buildable: DO NOT USE WithFabricatorType.
         // CraftTree.Type.Constructor = Mobile Vehicle Bay, which was an earlier
@@ -95,16 +90,89 @@ public static class TeleportBeaconItem
                 new Ingredient(TechType.AdvancedWiringKit, 1),
                 new Ingredient(TechType.Kyanite, 1),
                 new Ingredient(TechType.Polyaniline, 1),
-                new Ingredient(TechType.Aerogel, 1),
+                new Ingredient(TechType.PrecursorIonCrystal, 1),
+                new Ingredient(TechType.UraniniteCrystal, 2),
             }
         });
 
         prefab.Register();
         TechType = info.TechType;
 
-        // Unlocked from the start, without Analysis.
-        KnownTechHandler.UnlockOnStart(TechType);
+        InferiusQoL.CreativeModeUnlocks.UnlockOnStart(
+            Category.Teleport,
+            "Teleport Beacon",
+            TechType);
 
-        QoLLog.Info(Category.Teleport, $"Registered Teleport Beacon as {TechType} (unlocked on start)");
+        QoLLog.Info(Category.Teleport, $"Registered Teleport Beacon as {TechType} (unlocks after Nuclear Reactor blueprint)");
     }
+
+    private static void ApplySkin(GameObject obj)
+    {
+        var baseTex = InferiusQoL.Assets.IconLoader.LoadTextureFromAssets(BaseTexture);
+        var illumTex = InferiusQoL.Assets.IconLoader.LoadTextureFromAssets(IllumTexture);
+        var normalTex = InferiusQoL.Assets.IconLoader.LoadTextureFromAssets(NormalTexture);
+
+        // PowerTransmitter reuses/mirrors UV islands across several visible parts.
+        // Detailed custom emissive or runtime-loaded normal maps can make that
+        // reuse obvious, but keep the maps enabled while the texture set is
+        // being iterated and verified in-game.
+        var renderers = obj.GetComponentsInChildren<Renderer>(true);
+        int materialCount = 0;
+        foreach (var renderer in renderers)
+        {
+            if (renderer == null) continue;
+
+            foreach (var material in renderer.materials)
+            {
+                if (material == null) continue;
+                materialCount++;
+
+                SetTextureIfPresent(material, "_MainTex", baseTex);
+                SetTextureIfPresent(material, "_Illum", illumTex);
+                SetTextureIfPresent(material, "_EmissionMap", illumTex);
+                SetTextureIfPresent(material, "_EmissionLM", illumTex);
+                SetTextureIfPresent(material, "_BumpMap", normalTex);
+                SetTextureIfPresent(material, "_NormalAndRoughnessTexture", normalTex);
+                SetTextureIfPresent(material, "_NormalsTex", normalTex);
+
+                if (illumTex != null)
+                {
+                    material.EnableKeyword("_EMISSION");
+                    material.EnableKeyword("MARMO_EMISSION");
+                    SetColorIfPresent(material, "_EmissionColor", Color.white);
+                    SetFloatIfPresent(material, "_EmissionScale", 1f);
+                    SetFloatIfPresent(material, "_GlowStrength", 1f);
+                }
+
+                if (normalTex != null)
+                {
+                    material.EnableKeyword("_NORMALMAP");
+                    material.EnableKeyword("MARMO_NORMALMAP");
+                    SetFloatIfPresent(material, "_BumpScale", 1f);
+                }
+            }
+        }
+
+        QoLLog.Info(Category.Teleport,
+            $"Applied Teleport Beacon skin to {renderers.Length} renderers / {materialCount} materials");
+    }
+
+    private static void SetTextureIfPresent(Material material, string property, Texture2D? texture)
+    {
+        if (texture == null || !material.HasProperty(property)) return;
+        material.SetTexture(property, texture);
+    }
+
+    private static void SetColorIfPresent(Material material, string property, Color color)
+    {
+        if (!material.HasProperty(property)) return;
+        material.SetColor(property, color);
+    }
+
+    private static void SetFloatIfPresent(Material material, string property, float value)
+    {
+        if (!material.HasProperty(property)) return;
+        material.SetFloat(property, value);
+    }
+
 }

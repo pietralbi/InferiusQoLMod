@@ -49,6 +49,10 @@ internal static class MobileResourceScannerVehicleModule
 
         prefab.Register();
         TechType = info.TechType;
+        InferiusQoL.CreativeModeUnlocks.UnlockOnStart(
+            Category.MobileScanner,
+            "Mobile Resource Scanner vehicle module",
+            TechType);
         CraftDataHandler.SetEnergyCost(TechType, 0f);
 
         QoLLog.Info(Category.MobileScanner, $"Registered Mobile Resource Scanner vehicle module as {TechType}");

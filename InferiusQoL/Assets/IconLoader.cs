@@ -66,16 +66,26 @@ public static class IconLoader
     /// <summary>Loads a PNG as Texture2D for use in a 3D model material.</summary>
     public static Texture2D? LoadTexture(string fileName)
     {
+        return LoadTextureFromAssets(Path.Combine("Icons", fileName));
+    }
+
+    /// <summary>Loads a PNG from the Assets folder beside the DLL.</summary>
+    public static Texture2D? LoadTextureFromAssets(string relativePath)
+    {
         var dllDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
         if (string.IsNullOrEmpty(dllDir)) return null;
 
-        var path = Path.Combine(dllDir!, "Assets", "Icons", fileName);
-        if (!File.Exists(path)) return null;
+        var path = Path.Combine(dllDir!, "Assets", relativePath);
+        if (!File.Exists(path))
+        {
+            QoLLog.Warning(Category.Core, $"Texture not found: {relativePath} (tried {path})");
+            return null;
+        }
 
         try { return ImageUtils.LoadTextureFromFile(path); }
         catch (System.Exception ex)
         {
-            QoLLog.Error(Category.Core, $"Texture load exception for {fileName}", ex);
+            QoLLog.Error(Category.Core, $"Texture load exception for {relativePath}", ex);
             return null;
         }
     }

@@ -41,8 +41,8 @@ public static class TeleportBeaconSaveManager
             {
                 foreach (var d in list)
                 {
-                    if (!string.IsNullOrEmpty(d?.id))
-                        _data[d.id] = d;
+                    if (d == null || string.IsNullOrEmpty(d.id)) continue;
+                    _data[d.id] = d;
                 }
             }
             QoLLog.Info(Category.Teleport, $"Loaded {_data.Count} beacon records");
@@ -87,7 +87,7 @@ public static class TeleportBeaconSaveManager
 
     public static void Update(BeaconData data)
     {
-        if (string.IsNullOrEmpty(data?.id)) return;
+        if (data == null || string.IsNullOrEmpty(data.id)) return;
         _data[data.id] = data;
         Save();
     }

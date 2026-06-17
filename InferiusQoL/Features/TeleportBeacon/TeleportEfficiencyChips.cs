@@ -7,6 +7,7 @@ using Nautilus.Assets.Gadgets;
 using Nautilus.Assets.PrefabTemplates;
 using Nautilus.Crafting;
 using Nautilus.Handlers;
+using UnityEngine;
 
 /// <summary>
 /// 3 efficiency chips for Teleport Beacon. The player crafts them in the
@@ -26,7 +27,7 @@ public static class TeleportEfficiencyChips
             classId: "InferiusTeleportEfficiencyMK1",
             displayName: "Teleport Efficiency Chip MK1",
             description: "Reduces teleport energy cost when installed in a Teleport Beacon (default 75% of original).",
-            unlockAfter: TechType.AdvancedWiringKit,
+            unlockAfter: TeleportBeaconItem.TechType,
             recipe: new RecipeData
             {
                 craftAmount = 1,
@@ -70,7 +71,12 @@ public static class TeleportEfficiencyChips
                 }
             });
 
-        KnownTechHandler.UnlockOnStart(MK1);
+        InferiusQoL.CreativeModeUnlocks.UnlockOnStart(
+            Category.Teleport,
+            "Teleport Efficiency chips",
+            MK1,
+            MK2,
+            MK3);
 
         QoLLog.Info(Category.Teleport, $"Registered Teleport Efficiency chips: MK1={MK1}, MK2={MK2}, MK3={MK3}");
     }
@@ -126,4 +132,26 @@ public static class TeleportEfficiencyChips
         3 => MK3,
         _ => TechType.None,
     };
+
+    public static bool TryGiveChipToPlayer(int tier)
+    {
+        var techType = GetTechTypeForTier(tier);
+        if (techType == TechType.None || Inventory.main == null) return false;
+
+        var prefab = CraftData.InstantiateFromPrefab(null, techType, false);
+        if (prefab == null) return false;
+
+        var pickupable = prefab.GetComponent<Pickupable>();
+        if (pickupable == null)
+        {
+            Object.Destroy(prefab);
+            return false;
+        }
+
+        if (Inventory.main.Pickup(pickupable, false))
+            return true;
+
+        Object.Destroy(prefab);
+        return false;
+    }
 }

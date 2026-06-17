@@ -137,6 +137,14 @@ public static class TankWelderItems
                 }
             });
 
+        InferiusQoL.CreativeModeUnlocks.UnlockOnStart(
+            Category.TankWelder,
+            "Merged Tanks",
+            MergedTankT1,
+            MergedTankT2,
+            MergedTankT3,
+            MergedTankT4);
+
         QoLLog.Info(Category.TankWelder,
             $"Registered Merged Tanks: T1={MergedTankT1}, T2={MergedTankT2}, T3={MergedTankT3}, T4={MergedTankT4}");
     }

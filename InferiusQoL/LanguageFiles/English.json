@@ -192,7 +192,7 @@
   "Tooltip_InferiusHyperPowerCell": "Advanced power cell with the highest capacity. Consumes 2 Hyper Batteries.",
 
   "InferiusTeleportBeacon": "Teleport Beacon",
-  "Tooltip_InferiusTeleportBeacon": "Buildable teleport device. Place 2+ across different bases to teleport between them. Click to open UI - name the beacon, pick destination, install efficiency chips. Energy cost scales with distance.",
+  "Tooltip_InferiusTeleportBeacon": "Late-game buildable teleport device unlocked from the Nuclear Reactor blueprint. Place 2+ across different bases to teleport between them. Energy cost scales with distance.",
 
   "InferiusTeleportEfficiencyMK1": "Teleport Efficiency Chip MK1",
   "Tooltip_InferiusTeleportEfficiencyMK1": "Install in a Teleport Beacon to reduce energy cost (default 75% of base cost). Craft in Modification Station.",

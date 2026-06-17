@@ -93,6 +93,13 @@ public static class BackpackItems
             fabricator: CraftTree.Type.Workbench,
             tabPath: workbenchTab);
 
+        InferiusQoL.CreativeModeUnlocks.UnlockOnStart(
+            Category.Backpack,
+            "Backpacks",
+            Small,
+            Medium,
+            Large);
+
         QoLLog.Info(Category.Backpack,
             $"Registered backpacks: Small={Small}, Medium={Medium}, Large={Large}");
     }

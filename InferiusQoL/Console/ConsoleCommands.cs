@@ -3,6 +3,7 @@ namespace InferiusQoL.Console;
 using System.Text;
 using InferiusQoL.Config;
 using InferiusQoL.Features.Batteries;
+using InferiusQoL.Features.TeleportBeacon;
 using InferiusQoL.Localization;
 using InferiusQoL.Logging;
 using Nautilus.Commands;
@@ -78,7 +79,22 @@ public static class ConsoleCommands
     public static string QolSeamothBoostState() => L.Get("InferiusQoL.Console.NotImplemented", "seamoth_turbo");
 
     [ConsoleCommand("qol_teleport_list")]
-    public static string QolTeleportList() => L.Get("InferiusQoL.Console.NotImplemented", "teleport_beacon");
+    public static string QolTeleportList()
+    {
+        var sb = new StringBuilder();
+        var beacons = TeleportBeaconBehavior.All.FindAll(b => b != null && b.IsUsable);
+        if (beacons.Count == 0)
+            return "No active Teleport Beacons found.";
+
+        sb.AppendLine($"Teleport Beacons ({beacons.Count}):");
+        foreach (var beacon in beacons)
+        {
+            var position = beacon.transform.position;
+            var chip = beacon.Data.efficiencyTier > 0 ? $"MK{beacon.Data.efficiencyTier}" : "none";
+            sb.AppendLine($"  {beacon.Data.name} [{beacon.Id}] at {position.x:0}, {position.y:0}, {position.z:0}; chip {chip}");
+        }
+        return sb.ToString();
+    }
 
     private static string OnOff(bool v) => v ? L.Get("InferiusQoL.On") : L.Get("InferiusQoL.Off");
 }

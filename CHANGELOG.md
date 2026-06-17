@@ -65,7 +65,7 @@ Vsechny zmeny v Inferius Quality of Life modu.
 - **Seamoth Turbo** (3 tiery + efficiency handling) - vehicle modul, sprint + modul = boost rychlosti. Surface falloff, Power Upgrade Module discount.
 - **Merged Tanks** (4 tiery) - spojene kyslikove lahve z 2x Plasteel. T4 lightweight bez speed penalty.
 - **Battery Rework** - Reinforced / Hyper tiery baterii a power cellu.
-- **Teleport Beacon** - buildable teleport zarizeni s UI menu (pojmenovani, vyber cile, vzdalenost, cena). 3 efficiency chipy. Model mini-Aurory.
+- **Teleport Beacon** - buildable teleport zarizeni s UI menu (pojmenovani, vyber cile, vzdalenost, cena). 3 efficiency chipy. Model klonovany z Power Transmitteru.
 
 ### Detekce modu
 - `RamunesCustomizedStorage`, `AdvancedInventory`, `BagEquipment`, `SlotExtender` - feature gating pri konfliktu.

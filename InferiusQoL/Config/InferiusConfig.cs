@@ -16,11 +16,13 @@ using Newtonsoft.Json;
     SaveOn = MenuAttribute.SaveEvents.ChangeValue | MenuAttribute.SaveEvents.SaveGame)]
 public class InferiusConfig : ConfigFile
 {
+    private const string RequiresReloadTooltip = "Requires reload";
+
     // =====================================================================
     // General
     // =====================================================================
 
-    [Choice("Debug verbosity", new[] { "None", "Info", "Debug", "Trace" }, Order = 0)]
+    [Choice("Debug verbosity", new[] { "None", "Info", "Debug", "Trace" }, Tooltip = RequiresReloadTooltip, Order = 0)]
     public string Verbosity = "Info";
 
     // =====================================================================
@@ -39,7 +41,7 @@ public class InferiusConfig : ConfigFile
     [Slider("  ScrollableInventory max visible rows", 4, 12, DefaultValue = 8, Step = 1, Order = 103)]
     public int ScrollableInventoryMaxVisibleRows = 8;
 
-    [Toggle("Enable inventory stacking", Order = 150)]
+    [Toggle("Enable inventory stacking", Tooltip = RequiresReloadTooltip, Order = 150)]
     public bool InventoryStackingEnabled = true;
 
     [Slider("  Max stack size", 2, 100, DefaultValue = 10, Step = 1, Order = 151)]
@@ -126,7 +128,7 @@ public class InferiusConfig : ConfigFile
     // Backpacks
     // =====================================================================
 
-    [Toggle("Enable backpacks", Order = 300)]
+    [Toggle("Enable backpacks", Tooltip = RequiresReloadTooltip, Order = 300)]
     public bool BackpacksEnabled = true;
 
     [Slider("  Small backpack extra rows", 1, 4, DefaultValue = 1, Step = 1, Order = 301)]
@@ -142,7 +144,7 @@ public class InferiusConfig : ConfigFile
     // Seamoth turbo
     // =====================================================================
 
-    [Toggle("Enable Seamoth Turbo modules", Order = 400)]
+    [Toggle("Enable Seamoth Turbo modules", Tooltip = RequiresReloadTooltip, Order = 400)]
     public bool SeamothTurboEnabled = true;
 
     // Integer percentage to avoid Nautilus float serialization bug. 100 = 1.00x.
@@ -178,7 +180,7 @@ public class InferiusConfig : ConfigFile
     // Exosuit speed
     // =====================================================================
 
-    [Toggle("Enable Prawn Suit Speed modules", Order = 450)]
+    [Toggle("Enable Prawn Suit Speed modules", Tooltip = RequiresReloadTooltip, Order = 450)]
     public bool ExosuitSpeedEnabled = true;
 
     // Passive speed and energy multipliers. Installed modules stack additively by bonus.
@@ -211,7 +213,7 @@ public class InferiusConfig : ConfigFile
     // Exosuit upgraded jump jets
     // =====================================================================
 
-    [Toggle("Enable Prawn Suit Jump Jet Upgrade MK2", Order = 470)]
+    [Toggle("Enable Prawn Suit Jump Jet Upgrade MK2", Tooltip = RequiresReloadTooltip, Order = 470)]
     public bool ExosuitJumpJetEnabled = true;
 
     [Slider("  Upgraded jet hover force (%)", 100, 250, DefaultValue = 120, Step = 5, Order = 471)]
@@ -248,7 +250,7 @@ public class InferiusConfig : ConfigFile
     // Tank Welder
     // =====================================================================
 
-    [Toggle("Enable Tank Welder", Order = 700)]
+    [Toggle("Enable Tank Welder", Tooltip = RequiresReloadTooltip, Order = 700)]
     public bool TankWelderEnabled = true;
 
     // Integer percentage to avoid Nautilus float serialization bug.
@@ -273,7 +275,7 @@ public class InferiusConfig : ConfigFile
     // Batteries rework
     // =====================================================================
 
-    [Toggle("Enable battery rework", Order = 800)]
+    [Toggle("Enable battery rework", Tooltip = RequiresReloadTooltip, Order = 800)]
     public bool BatteryReworkEnabled = true;
 
     [Slider("  Reinforced Battery capacity", 100, 500, DefaultValue = 250, Step = 10, Order = 801)]
@@ -292,7 +294,7 @@ public class InferiusConfig : ConfigFile
     // Teleport Beacon
     // =====================================================================
 
-    [Toggle("Enable Teleport Beacon", Order = 900)]
+    [Toggle("Enable Teleport Beacon", Tooltip = RequiresReloadTooltip, Order = 900)]
     public bool TeleportBeaconEnabled = true;
 
     [Slider("  Source base cost (J)", 0, 5000, DefaultValue = 250, Step = 25, Order = 901)]
@@ -336,7 +338,7 @@ public class InferiusConfig : ConfigFile
     // Locker Mover (moving full lockers)
     // =====================================================================
 
-    [Toggle("Enable Locker Mover", Order = 1000)]
+    [Toggle("Enable Locker Mover", Tooltip = RequiresReloadTooltip, Order = 1000)]
     public bool LockerMoverEnabled = true;
 
     // KeyCode name, see UnityEngine.KeyCode. "G" is the default. Later we can
@@ -353,7 +355,7 @@ public class InferiusConfig : ConfigFile
     // Inventory Viewer (aggregate overview across containers)
     // =====================================================================
 
-    [Toggle("Enable Inventory Viewer", Order = 1300)]
+    [Toggle("Enable Inventory Viewer", Tooltip = RequiresReloadTooltip, Order = 1300)]
     public bool InventoryViewerEnabled = true;
 
     [Choice("  Toggle key",
@@ -416,14 +418,14 @@ public class InferiusConfig : ConfigFile
     // Scanner Room
     // =====================================================================
 
-    [Toggle("Scanner room drillables and time capsules", Order = 1400)]
+    [Toggle("Scanner room drillables and time capsules", Tooltip = RequiresReloadTooltip, Order = 1400)]
     public bool ScannerRoomDrillableScanEnabled = true;
 
     // =====================================================================
     // Mobile Resource Scanner
     // =====================================================================
 
-    [Toggle("Enable Mobile Resource Scanner", Order = 1450)]
+    [Toggle("Enable Mobile Resource Scanner", Tooltip = RequiresReloadTooltip, Order = 1450)]
     public bool MobileResourceScannerEnabled = true;
 
     [Toggle("  Require PDA scan entries", Order = 1451)]

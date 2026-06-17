@@ -144,6 +144,14 @@ public static class BatteryItems
         QoLLog.Info(Category.Battery,
             $"Registered Batteries: Reinforced {ReinforcedBattery}/{ReinforcedPowerCell}, Hyper {HyperBattery}/{HyperPowerCell}");
 
+        InferiusQoL.CreativeModeUnlocks.UnlockOnStart(
+            Category.Battery,
+            "Battery upgrades",
+            ReinforcedBattery,
+            ReinforcedPowerCell,
+            HyperBattery,
+            HyperPowerCell);
+
         InjectIntoChargers();
     }
 

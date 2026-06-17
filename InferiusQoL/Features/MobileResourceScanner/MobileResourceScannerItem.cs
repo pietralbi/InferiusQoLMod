@@ -48,7 +48,6 @@ internal static class MobileResourceScannerItem
 
         prefab.Register();
         TechType = info.TechType;
-        KnownTechHandler.UnlockOnStart(TechType);
 
         QoLLog.Info(Category.MobileScanner, $"Registered Mobile Resource Scanner chip as {TechType}");
     }
