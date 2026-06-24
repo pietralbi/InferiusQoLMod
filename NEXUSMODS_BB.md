@@ -16,6 +16,7 @@ A modular Quality-of-Life package for Subnautica. One mod, many improvements - a
 [list]
 [*][b]Enlarge player inventory[/b] - add configurable rows/columns. Runtime updates when you move the slider.
 [*][b]Bigger lockers[/b] - resize vanilla Locker and Wall Locker to custom dimensions (default 6x8 / 4x5). Works both on newly-built and existing lockers.
+[*][b]Visible locker interiors[/b] - full vanilla Lockers show safe renderer-only visual copies of stored items. Stacks intentionally show as one item.
 [/list]
 
 [b]Backpacks[/b] (3 tiers)

@@ -11,6 +11,7 @@ using InferiusQoL.Features.BaseGlassHull;
 using InferiusQoL.Features.Backpacks;
 using InferiusQoL.Features.Batteries;
 using InferiusQoL.Features.ExosuitSpeed;
+using InferiusQoL.Features.ExosuitSonar;
 using InferiusQoL.Features.Flares;
 using InferiusQoL.Features.InventoryStacking;
 using InferiusQoL.Features.InventoryViewer;
@@ -46,6 +47,8 @@ public class Plugin : BaseUnityPlugin
     internal static bool HasSlotExtender { get; private set; }
     internal static bool HasEasyCraft { get; private set; }
     internal static bool HasRadialMenu { get; private set; }
+    internal static bool HasTweaksAndFixes { get; private set; }
+    internal static bool HasVisibleLockerInterior { get; private set; }
 
     private void Awake()
     {
@@ -88,6 +91,9 @@ public class Plugin : BaseUnityPlugin
 
         if (cfg.ExosuitJumpJetEnabled)
             ExosuitJumpJetModule.Register();
+
+        if (cfg.ExosuitSonarEnabled)
+            ExosuitSonarModule.Register();
 
         if (cfg.BackpacksEnabled && !HasBagEquipment)
         {
@@ -190,11 +196,17 @@ public class Plugin : BaseUnityPlugin
         HasSlotExtender = FindPlugin(new[] { "slotextender" }, out var seInfo);
         HasEasyCraft = FindPlugin(new[] { "easycraft" }, out var ecInfo);
         HasRadialMenu = FindPlugin(new[] { "radialtabs", "radialcrafting", "bettercraftmenu", "guibetter" }, out var rmInfo);
+        HasTweaksAndFixes = FindPlugin(new[] { "tweaksandfixes", "tweaks and fixes" }, out var tfInfo);
+        HasVisibleLockerInterior = FindPlugin(new[] { "visiblelockerinterior", "visible locker interior", "com.russjudge.visiblelockerinterior" }, out var vliInfo);
 
         LogDetection("CustomizedStorage", "locker resize", HasCustomizedStorage, csInfo);
         LogDetection("AdvancedInventory", "scrollable container", HasAdvancedInventory, aiInfo);
         LogDetection("MR_InventoryStacking", "inventory stacking", HasInventoryStacking, stackInfo);
         LogDetection("BagEquipment", "backpacks", HasBagEquipment, beInfo);
+        LogDetection("VisibleLockerInterior", "locker interior", HasVisibleLockerInterior, vliInfo);
+        QoLLog.Info(Category.Core, HasTweaksAndFixes
+            ? $"Tweaks and Fixes detected: {tfInfo} - CoralShellRegen will preserve its dead-coral semantics."
+            : "Tweaks and Fixes not detected - CoralShellRegen will emulate dead-coral health and bleaching.");
         // EasyCraft: we have our own port (AutoCraft). If the original EasyCraft
         // is installed, warn the user that they should uninstall the original.
         if (HasEasyCraft)

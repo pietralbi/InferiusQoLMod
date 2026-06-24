@@ -8,10 +8,14 @@ using UnityEngine.UI;
 
 internal static class WaterParkPlanterLayout
 {
+    private const string InventoryScrollObjectName = "InferiusQoL_ScrollableInventory";
     private const string ScrollObjectName = "InferiusQoL_WaterParkPlanterScroll";
-    private const int Spacing = 14;
+    private const int HorizontalGap = 28;
+    private const int VerticalGap = uGUI_ItemsContainer.CellHeight;
 
     private static readonly SavedTransform[] Saved = new SavedTransform[2];
+    private static SavedTransform _savedInventory;
+    private static RectTransform? _savedInventoryTransform;
     private static bool _hasSavedLayout;
     private static GameObject? _scrollObject;
     private static RectTransform? _scrollContent;
@@ -33,8 +37,11 @@ internal static class WaterParkPlanterLayout
 
         var topRect = top.rectTransform;
         var bottomRect = bottom.rectTransform;
-        var totalHeight = topRect.sizeDelta.y + bottomRect.sizeDelta.y + Spacing;
+        var inventoryRoot = GetInventoryLayoutRoot(tab.inventory.rectTransform);
+        var totalHeight = topRect.sizeDelta.y + bottomRect.sizeDelta.y + VerticalGap;
         var totalWidth = Mathf.Max(topRect.sizeDelta.x, bottomRect.sizeDelta.x);
+        CenterLayout(inventoryRoot, topRect, totalWidth);
+        var stackPosition = GetStorageStackPosition(inventoryRoot, topRect, totalWidth);
         var visibleRows = Mathf.Clamp(
             InferiusConfig.Instance.ScrollableInventoryMaxVisibleRows,
             4,
@@ -45,12 +52,13 @@ internal static class WaterParkPlanterLayout
 
         if (needsScroll)
         {
-            parent = CreateScrollGroup(topRect, totalWidth, visibleHeight, totalHeight);
+            parent = CreateScrollGroup(topRect, totalWidth, visibleHeight, totalHeight, stackPosition);
             if (parent == null) return;
+            stackPosition = Vector2.zero;
         }
 
-        StackContainer(topRect, parent, Vector2.zero);
-        StackContainer(bottomRect, parent, new Vector2(0f, -(topRect.sizeDelta.y + Spacing)));
+        StackContainer(topRect, parent, stackPosition);
+        StackContainer(bottomRect, parent, stackPosition + new Vector2(0f, -(topRect.sizeDelta.y + VerticalGap)));
     }
 
     internal static void Restore(uGUI_InventoryTab tab)
@@ -65,9 +73,13 @@ internal static class WaterParkPlanterLayout
             Saved[i].Restore(view.rectTransform);
         }
 
+        if (_savedInventoryTransform != null)
+            _savedInventory.Restore(_savedInventoryTransform);
+
         if (_scrollObject != null)
             Object.Destroy(_scrollObject);
 
+        _savedInventoryTransform = null;
         _scrollObject = null;
         _scrollContent = null;
         _hasSavedLayout = false;
@@ -114,11 +126,46 @@ internal static class WaterParkPlanterLayout
         Saved[1] = new SavedTransform(bottom.rectTransform);
     }
 
+    private static RectTransform GetInventoryLayoutRoot(RectTransform inventoryRect)
+    {
+        for (var current = inventoryRect; current.parent is RectTransform parent; current = parent)
+        {
+            if (parent.gameObject.name == InventoryScrollObjectName)
+                return parent;
+        }
+
+        return inventoryRect;
+    }
+
+    private static void CenterLayout(
+        RectTransform inventoryRoot,
+        RectTransform storageRect,
+        float stackWidth)
+    {
+        var parent = storageRect.parent as RectTransform;
+        if (parent == null || inventoryRoot.parent != parent) return;
+
+        _savedInventory = new SavedTransform(inventoryRoot);
+        _savedInventoryTransform = inventoryRoot;
+
+        var inventoryCorners = GetLocalCorners(parent, inventoryRoot);
+        var inventoryLeft = Mathf.Min(inventoryCorners[0].x, inventoryCorners[1].x);
+        var inventoryRight = Mathf.Max(inventoryCorners[2].x, inventoryCorners[3].x);
+        var inventoryWidth = inventoryRight - inventoryLeft;
+        var currentCenterX = (inventoryLeft + inventoryRight) * 0.5f;
+        var groupWidth = inventoryWidth + HorizontalGap + stackWidth;
+        var desiredCenterX = parent.rect.center.x - groupWidth * 0.5f + inventoryWidth * 0.5f;
+        var offset = desiredCenterX - currentCenterX;
+
+        inventoryRoot.anchoredPosition += new Vector2(offset, 0f);
+    }
+
     private static RectTransform? CreateScrollGroup(
         RectTransform source,
         float width,
         float visibleHeight,
-        float totalHeight)
+        float totalHeight,
+        Vector2 position)
     {
         _scrollObject = new GameObject(ScrollObjectName, typeof(RectTransform), typeof(RectMask2D), typeof(ScrollRect));
         _scrollObject.layer = source.gameObject.layer;
@@ -126,10 +173,10 @@ internal static class WaterParkPlanterLayout
         var scrollTransform = (RectTransform)_scrollObject.transform;
         scrollTransform.SetParent(source.parent, false);
         scrollTransform.SetSiblingIndex(source.GetSiblingIndex());
-        scrollTransform.pivot = source.pivot;
-        scrollTransform.anchorMin = source.anchorMin;
-        scrollTransform.anchorMax = source.anchorMax;
-        scrollTransform.anchoredPosition = source.anchoredPosition;
+        scrollTransform.pivot = new Vector2(0.5f, 1f);
+        scrollTransform.anchorMin = new Vector2(0.5f, 1f);
+        scrollTransform.anchorMax = new Vector2(0.5f, 1f);
+        scrollTransform.anchoredPosition = position;
         scrollTransform.sizeDelta = new Vector2(width, visibleHeight);
 
         var contentObject = new GameObject("Content", typeof(RectTransform));
@@ -151,6 +198,34 @@ internal static class WaterParkPlanterLayout
         scrollRect.verticalNormalizedPosition = 1f;
 
         return _scrollContent;
+    }
+
+    private static Vector2 GetStorageStackPosition(
+        RectTransform inventoryRect,
+        RectTransform storageRect,
+        float stackWidth)
+    {
+        var parent = storageRect.parent as RectTransform;
+        if (parent == null) return storageRect.anchoredPosition;
+
+        var inventoryCorners = GetLocalCorners(parent, inventoryRect);
+        var storageCorners = GetLocalCorners(parent, storageRect);
+        var parentRect = parent.rect;
+        var inventoryRight = Mathf.Max(inventoryCorners[2].x, inventoryCorners[3].x);
+        var storageTop = Mathf.Max(storageCorners[1].y, storageCorners[2].y);
+        var centerX = inventoryRight + HorizontalGap + stackWidth * 0.5f;
+        return new Vector2(centerX - parentRect.center.x, storageTop - parentRect.yMax);
+    }
+
+    private static Vector3[] GetLocalCorners(RectTransform parent, RectTransform rect)
+    {
+        var corners = new Vector3[4];
+        rect.GetWorldCorners(corners);
+        for (var i = 0; i < corners.Length; i++)
+        {
+            corners[i] = parent.InverseTransformPoint(corners[i]);
+        }
+        return corners;
     }
 
     private static void StackContainer(RectTransform rect, Transform parent, Vector2 position)

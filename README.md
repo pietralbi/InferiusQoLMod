@@ -6,7 +6,8 @@ Modularni QoL balicek pro Subnauticu. Jeden mod obsahuje vsechna zlepseni nize -
 
 | Feature | Co dela |
 |-|-|
-| **Locker resize** | Zvetsi vanilla Locker i Wall Locker na konfigurovatelnou velikost (default 6x8 / 4x5). Runtime - zmena v Options ihned vidi ve hre. |
+| **Locker resize** | Zvetsi vanilla Locker, Wall Locker, Cyclops vestavene lockery a dalsi storage na konfigurovatelnou velikost (default 6x8 / 4x5). Runtime - zmena v Options ihned vidi ve hre. |
+| **Visible locker interiors** | Plne vanilla Lockery zobrazuji vizualni kopie ulozenych predmetu uvnitr. Pouziva jen renderer-only klony; stack zustava jeden vizualni predmet. |
 | **Inventory resize** | Pridava konfigurovatelny pocet radku/sloupcu do inventare hrace. Runtime update. |
 | **Batohy (3 tiery)** | Osazuji se do Chip slotu, kazdy tier pridava N radku extra. Progressive recipe chain. |
 | **Seamoth Turbo (3 tiery)** | Upgrade modul pro Seamoth. Sprint key + modul = boost rychlosti s vyssi spotrebou. Surface falloff, Power Upgrade Module discount. |
@@ -26,6 +27,7 @@ Modularni QoL balicek pro Subnauticu. Jeden mod obsahuje vsechna zlepseni nize -
 
 Pri startu detekujeme nainstalovane mody:
 - `RamunesCustomizedStorage` -> vlastni locker resize se nezapne (kompatibilita)
+- `VisibleLockerInterior` -> vlastni viditelne interiery se nezapnou (zabrani duplicitnim vizualum)
 - `AdvancedInventory` -> vlastni scrollable container se nezapne
 - `BagEquipment` -> vlastni batohy se nezapnou
 - `SlotExtender` -> detekovany, batohy mohou vyuzit extra Chip sloty

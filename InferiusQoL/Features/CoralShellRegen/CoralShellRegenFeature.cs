@@ -3,6 +3,7 @@ namespace InferiusQoL.Features.CoralShellRegen;
 
 using System.Reflection;
 using HarmonyLib;
+using InferiusQoL;
 using InferiusQoL.Config;
 using InferiusQoL.Logging;
 using ProtoBuf;
@@ -21,6 +22,8 @@ internal static class CoralShellRegenFeature
     private static readonly FieldInfo CoralUpdatingDeathFadeField = AccessTools.Field(typeof(CoralBlendWhite), "updatingDeathFade");
     private static readonly FieldInfo CoralTimeOfDeathField = AccessTools.Field(typeof(CoralBlendWhite), "timeOfDeath");
 
+    public static bool HasTweaksAndFixes => Plugin.HasTweaksAndFixes;
+
     public static void ApplyRuntime()
     {
         foreach (var data in Object.FindObjectsOfType<CoralShellRegenData>())
@@ -29,7 +32,7 @@ internal static class CoralShellRegenFeature
         }
     }
 
-    public static CoralShellRegenData Ensure(LiveMixin liveMixin)
+    public static CoralShellRegenData Ensure(LiveMixin liveMixin, bool inferExistingDead = false)
     {
         if ((Object)(object)liveMixin == (Object)null || !IsCoralShellPlate(liveMixin.gameObject))
         {
@@ -42,8 +45,13 @@ internal static class CoralShellRegenFeature
             data = liveMixin.gameObject.AddComponent<CoralShellRegenData>();
         }
 
+        EnsurePersistentDeadCoral(liveMixin);
         data.Bind(liveMixin);
-        data.StartIfDamaged(liveMixin);
+        if (inferExistingDead)
+        {
+            data.StartIfDead(liveMixin, allowVanillaHalfHealth: !HasTweaksAndFixes);
+        }
+
         return data;
     }
 
@@ -106,17 +114,67 @@ internal static class CoralShellRegenFeature
         }
     }
 
-    public static bool BlocksHarvest(GameObject target)
+    public static void ApplyBleachState(CoralBlendWhite coral)
+    {
+        if ((Object)(object)coral == (Object)null)
+        {
+            return;
+        }
+
+        CoralKilledField?.SetValue(coral, true);
+        CoralDoneField?.SetValue(coral, true);
+        CoralUpdatingDeathFadeField?.SetValue(coral, false);
+        CoralTimeOfDeathField?.SetValue(coral, Time.time);
+        BehaviourUpdateUtils.Deregister(coral);
+
+        var propertyBlock = new MaterialPropertyBlock();
+        propertyBlock.SetFloat(ShaderPropertyID._Brightness, 0.3f);
+        propertyBlock.SetFloat(ShaderPropertyID._Gray, 1f);
+
+        var renderers = coral.GetComponentsInChildren<Renderer>();
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            renderers[i].SetPropertyBlock(propertyBlock);
+        }
+    }
+
+    public static void ApplyDeadHealthForMissingTweaksAndFixes(LiveMixin liveMixin)
+    {
+        if (HasTweaksAndFixes || (Object)(object)liveMixin == (Object)null)
+        {
+            return;
+        }
+
+        liveMixin.health = 0f;
+    }
+
+    public static bool BlocksHarvest(GameObject target, bool wasAlive)
     {
         var liveMixin = ResolveCoralLiveMixin(target);
         var data = Ensure(liveMixin);
-        return (Object)(object)data != (Object)null && data.BlocksHarvest;
+        if ((Object)(object)data == (Object)null || !data.BlocksHarvest)
+        {
+            return false;
+        }
+
+        if (!wasAlive)
+        {
+            return true;
+        }
+
+        return data.WasDamageBlockedThisFrame;
     }
 
     public static bool BlocksDamage(LiveMixin liveMixin)
     {
         var data = Ensure(liveMixin);
-        return (Object)(object)data != (Object)null && data.BlocksHarvest;
+        if ((Object)(object)data == (Object)null || !data.BlocksHarvest)
+        {
+            return false;
+        }
+
+        data.MarkDamageBlocked();
+        return true;
     }
 
     private static LiveMixin ResolveCoralLiveMixin(GameObject target)
@@ -140,6 +198,45 @@ internal static class CoralShellRegenFeature
 
         return null;
     }
+
+    private static void EnsurePersistentDeadCoral(LiveMixin liveMixin)
+    {
+        if ((Object)(object)liveMixin?.data == (Object)null)
+        {
+            return;
+        }
+
+        liveMixin.data.destroyOnDeath = false;
+    }
+
+    private static bool IsVanillaDeadHalfHealth(LiveMixin liveMixin)
+    {
+        return !HasTweaksAndFixes
+            && (Object)(object)liveMixin != (Object)null
+            && liveMixin.maxHealth > 0f
+            && Mathf.Approximately(liveMixin.health, liveMixin.maxHealth * 0.5f);
+    }
+
+    public static bool LooksDead(LiveMixin liveMixin)
+    {
+        if ((Object)(object)liveMixin == (Object)null)
+        {
+            return false;
+        }
+
+        if (liveMixin.health <= 0f || IsVanillaDeadHalfHealth(liveMixin))
+        {
+            return true;
+        }
+
+        var coral = liveMixin.GetComponent<CoralBlendWhite>();
+        if ((Object)(object)coral == (Object)null)
+        {
+            return false;
+        }
+
+        return CoralKilledField?.GetValue(coral) is bool killed && killed;
+    }
 }
 
 [ProtoContract]
@@ -155,8 +252,10 @@ public sealed class CoralShellRegenData : MonoBehaviour, IProtoEventListener
     public float healthAtStart;
 
     private LiveMixin liveMixin;
+    private int lastBlockedDamageFrame = -1;
 
     public bool BlocksHarvest => isRegenerating;
+    public bool WasDamageBlockedThisFrame => lastBlockedDamageFrame == Time.frameCount;
 
     public void Bind(LiveMixin mixin)
     {
@@ -178,14 +277,25 @@ public sealed class CoralShellRegenData : MonoBehaviour, IProtoEventListener
         QoLLog.Debug(Category.Coral, $"Coral shell plate regrowth started at health={healthAtStart:0.##}/{mixin.maxHealth:0.##}");
     }
 
-    public void StartIfDamaged(LiveMixin mixin)
+    public void StartIfDead(LiveMixin mixin, bool allowVanillaHalfHealth)
     {
-        if (isRegenerating || (Object)(object)mixin == (Object)null || mixin.IsFullHealth())
+        if (isRegenerating || (Object)(object)mixin == (Object)null)
+        {
+            return;
+        }
+
+        bool dead = mixin.health <= 0f || (allowVanillaHalfHealth && CoralShellRegenFeature.LooksDead(mixin));
+        if (!dead)
         {
             return;
         }
 
         MarkHarvested(mixin);
+    }
+
+    public void MarkDamageBlocked()
+    {
+        lastBlockedDamageFrame = Time.frameCount;
     }
 
     public void OnProtoSerialize(ProtobufSerializer serializer)
@@ -245,6 +355,10 @@ public sealed class CoralShellRegenData : MonoBehaviour, IProtoEventListener
             CoralShellRegenFeature.ResetBleachState(GetComponent<CoralBlendWhite>());
             QoLLog.Debug(Category.Coral, "Coral shell plate fully regrown and unbleached.");
         }
+        else
+        {
+            CoralShellRegenFeature.ApplyBleachState(GetComponent<CoralBlendWhite>());
+        }
     }
 
     private void Normalize()
@@ -263,7 +377,7 @@ internal static class LiveMixin_Start_CoralShellRegen_Patch
     [HarmonyPostfix]
     private static void Postfix(LiveMixin __instance)
     {
-        CoralShellRegenFeature.Ensure(__instance);
+        CoralShellRegenFeature.Ensure(__instance, inferExistingDead: true);
     }
 }
 
@@ -277,6 +391,7 @@ internal static class CoralBlendWhite_OnKill_CoralShellRegen_Patch
         var data = CoralShellRegenFeature.Ensure(liveMixin);
         if ((Object)(object)data != (Object)null)
         {
+            CoralShellRegenFeature.ApplyDeadHealthForMissingTweaksAndFixes(liveMixin);
             data.MarkHarvested(liveMixin);
         }
     }
@@ -303,8 +418,8 @@ internal static class Knife_GiveResourceOnDamage_CoralShellRegen_Patch
 {
     [HarmonyPriority(Priority.First)]
     [HarmonyPrefix]
-    private static bool Prefix(GameObject target)
+    private static bool Prefix(GameObject target, bool wasAlive)
     {
-        return !CoralShellRegenFeature.BlocksHarvest(target);
+        return !CoralShellRegenFeature.BlocksHarvest(target, wasAlive);
     }
 }

@@ -1,5 +1,6 @@
 #nullable disable
 using System.Collections.Generic;
+using InferiusQoL.Features.LockerInterior;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -76,6 +77,7 @@ internal static class Stack
 		}
 		data.amount = num;
 		RemoveDuplicateData(gameObject, data);
+		LockerInteriorFeature.NotifyPickupChanged(p);
 	}
 
 	public static void Ensure(Pickupable p, int count, bool clampToConfigMax = true)

@@ -3,8 +3,8 @@ namespace InferiusQoL.Features.Batteries;
 using HarmonyLib;
 using InferiusQoL.Config;
 
-[HarmonyPatch(typeof(Battery), "Awake")]
-public static class Battery_Awake_CapacityPatch
+[HarmonyPatch(typeof(Battery), nameof(Battery.OnAfterDeserialize))]
+public static class Battery_OnAfterDeserialize_CapacityPatch
 {
     [HarmonyPostfix]
     public static void Postfix(Battery __instance)

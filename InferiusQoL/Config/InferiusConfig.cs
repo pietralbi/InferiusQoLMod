@@ -78,35 +78,47 @@ public class InferiusConfig : ConfigFile
     [Toggle("Bigger locker capacity", Order = 200)]
     public bool LockerResizeEnabled = true;
 
-    [Slider("  Locker width (cols)", 4, 12, DefaultValue = 6, Step = 1, Order = 201)]
+    [Toggle("Visible locker interiors", Order = 201)]
+    public bool LockerInteriorEnabled = true;
+
+    [Slider("  Visible locker brightness (%)", 50, 500, DefaultValue = 150, Step = 5, Order = 202)]
+    public int LockerInteriorBrightnessPercent = 150;
+
+    [Slider("  Locker width (cols)", 4, 12, DefaultValue = 6, Step = 1, Order = 203)]
     public int LockerWidth = 6;
 
-    [Slider("  Locker height (rows)", 4, 16, DefaultValue = 8, Step = 1, Order = 202)]
+    [Slider("  Locker height (rows)", 4, 16, DefaultValue = 8, Step = 1, Order = 204)]
     public int LockerHeight = 8;
 
-    [Slider("  Wall locker width", 2, 5, DefaultValue = 4, Step = 1, Order = 203)]
+    [Slider("  Wall locker width", 2, 5, DefaultValue = 4, Step = 1, Order = 205)]
     public int WallLockerWidth = 4;
 
-    [Slider("  Wall locker height", 2, 7, DefaultValue = 5, Step = 1, Order = 204)]
+    [Slider("  Wall locker height", 2, 7, DefaultValue = 5, Step = 1, Order = 206)]
     public int WallLockerHeight = 5;
 
-    [Slider("  Waterproof locker width", 3, 8, DefaultValue = 5, Step = 1, Order = 205)]
+    [Slider("  Waterproof locker width", 3, 8, DefaultValue = 5, Step = 1, Order = 207)]
     public int WaterproofLockerWidth = 5;
 
-    [Slider("  Waterproof locker height", 4, 10, DefaultValue = 7, Step = 1, Order = 206)]
+    [Slider("  Waterproof locker height", 4, 10, DefaultValue = 7, Step = 1, Order = 208)]
     public int WaterproofLockerHeight = 7;
 
-    [Slider("  Carryall width", 2, 6, DefaultValue = 3, Step = 1, Order = 207)]
+    [Slider("  Carryall width", 2, 6, DefaultValue = 3, Step = 1, Order = 209)]
     public int CarryallWidth = 3;
 
-    [Slider("  Carryall height", 3, 8, DefaultValue = 6, Step = 1, Order = 208)]
+    [Slider("  Carryall height", 3, 8, DefaultValue = 6, Step = 1, Order = 210)]
     public int CarryallHeight = 6;
 
-    [Slider("  Vehicle storage width", 4, 8, DefaultValue = 5, Step = 1, Order = 209)]
+    [Slider("  Vehicle storage width", 4, 8, DefaultValue = 5, Step = 1, Order = 211)]
     public int VehicleStorageWidth = 5;
 
-    [Slider("  Vehicle storage height", 4, 8, DefaultValue = 6, Step = 1, Order = 210)]
+    [Slider("  Vehicle storage height", 4, 8, DefaultValue = 6, Step = 1, Order = 212)]
     public int VehicleStorageHeight = 6;
+
+    [Slider("  Cyclops locker width", 2, 8, DefaultValue = 4, Step = 1, Order = 213)]
+    public int CyclopsLockerWidth = 4;
+
+    [Slider("  Cyclops locker height", 2, 10, DefaultValue = 5, Step = 1, Order = 214)]
+    public int CyclopsLockerHeight = 5;
 
     // =====================================================================
     // Base glass integrity
@@ -232,6 +244,13 @@ public class InferiusConfig : ConfigFile
     [JsonIgnore] public float ExosuitJumpJetImpulseMultiplier => ExosuitJumpJetImpulsePercent / 100f;
     [JsonIgnore] public float ExosuitJumpJetAirControlMultiplier => ExosuitJumpJetAirControlPercent / 100f;
     [JsonIgnore] public float ExosuitJumpJetThrustDrainMultiplier => ExosuitJumpJetThrustDrainPercent / 100f;
+
+    // =====================================================================
+    // Exosuit sonar
+    // =====================================================================
+
+    [Toggle("Enable Prawn Suit Sonar Module", Tooltip = RequiresReloadTooltip, Order = 480)]
+    public bool ExosuitSonarEnabled = true;
 
     // =====================================================================
     // Retriever
@@ -452,15 +471,27 @@ public class InferiusConfig : ConfigFile
     [Slider("  Module energy use (%)", 0, 200, DefaultValue = 100, Step = 5, Order = 1458)]
     public int MobileResourceScannerModuleEnergyUsePercent = 100;
 
-    [Slider("  Keep highlights after unequip (s)", 0, 300, DefaultValue = 90, Step = 5, Order = 1459)]
+    [Toggle("  Module scan audio pulse", Order = 1459)]
+    public bool MobileResourceScannerModuleAudioPulse = true;
+
+    [Slider("  Max tracked targets", 10, 500, DefaultValue = 100, Step = 10, Order = 1460)]
+    public int MobileResourceScannerMaxTargets = 100;
+
+    [Slider("  Module HUD pip X", -800, 0, DefaultValue = -128, Step = 1, Order = 1461)]
+    public int MobileResourceScannerModuleHudPipX = -128;
+
+    [Slider("  Module HUD pip Y", 0, 700, DefaultValue = 376, Step = 1, Order = 1462)]
+    public int MobileResourceScannerModuleHudPipY = 376;
+
+    [Slider("  Keep highlights after unequip (s)", 0, 300, DefaultValue = 90, Step = 5, Order = 1463)]
     public int MobileResourceScannerHighlightLingerSeconds = 90;
 
     [Choice("  Open menu modifier",
         new[] { "None", "Shift", "Ctrl", "Alt", "LeftShift", "RightShift", "LeftCtrl", "RightCtrl", "LeftAlt", "RightAlt" },
-        Order = 1460)]
+        Order = 1464)]
     public string MobileResourceScannerMenuModifier = "None";
 
-    [Button("  Reset selected resource", Order = 1461)]
+    [Button("  Reset selected resource", Order = 1465)]
     public void ResetMobileResourceScannerResource(ButtonClickedEventArgs e)
     {
         MobileResourceScannerCurrentResource = TechType.None.ToString();

@@ -58,12 +58,26 @@ public static class StorageContainer_Awake_Patch
 
         // Vehicle storage slots do not have TechType on the StorageContainer GameObject.
         // Detect them through the SeamothStorageContainer component or parent Vehicle.
+        if (IsCyclopsBundledLocker(sc))
+        {
+            w = cfg.CyclopsLockerWidth; h = cfg.CyclopsLockerHeight; return true;
+        }
+
         if (IsVehicleStorageSlot(sc))
         {
             w = cfg.VehicleStorageWidth; h = cfg.VehicleStorageHeight; return true;
         }
 
         w = 0; h = 0; return false;
+    }
+
+    private static bool IsCyclopsBundledLocker(StorageContainer sc)
+    {
+        // Cyclops built-in wall lockers are StorageContainers paired with a
+        // CyclopsLocker door controller, but they do not resolve to SmallLocker.
+        return sc.GetComponent<CyclopsLocker>() != null
+            || sc.GetComponentInParent<CyclopsLocker>() != null
+            || sc.GetComponentInChildren<CyclopsLocker>() != null;
     }
 
     private static bool IsVehicleStorageSlot(StorageContainer sc)

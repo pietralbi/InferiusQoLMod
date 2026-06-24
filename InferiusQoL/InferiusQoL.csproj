@@ -20,6 +20,10 @@
 			<Link>Assets\ScrollableInventory.bundle</Link>
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</Content>
+		<Content Include="..\Assets\*.ogg">
+			<Link>Assets\%(Filename)%(Extension)</Link>
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
 		<Content Include="..\Assets\Teleport_*.png">
 			<Link>Assets\%(Filename)%(Extension)</Link>
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -31,6 +35,7 @@
 			<_LangFiles Include="$(TargetDir)LanguageFiles\**\*.json" />
 			<_IconFiles Include="$(TargetDir)Assets\Icons\*.png" />
 			<_AssetBundleFiles Include="$(TargetDir)Assets\ScrollableInventory.bundle" />
+			<_AudioFiles Include="$(TargetDir)Assets\*.ogg" />
 			<_TeleportTextureFiles Include="$(TargetDir)Assets\Teleport_*.png" />
 		</ItemGroup>
 		<MakeDir Directories="$(BepInExDir)\plugins\InferiusQoL" />
@@ -42,6 +47,7 @@
 		<Copy SourceFiles="@(_LangFiles)" DestinationFolder="$(BepInExDir)\plugins\InferiusQoL\LanguageFiles\" SkipUnchangedFiles="false" />
 		<Copy SourceFiles="@(_IconFiles)" DestinationFolder="$(BepInExDir)\plugins\InferiusQoL\Assets\Icons\" SkipUnchangedFiles="false" />
 		<Copy SourceFiles="@(_AssetBundleFiles)" DestinationFolder="$(BepInExDir)\plugins\InferiusQoL\Assets\" SkipUnchangedFiles="false" />
+		<Copy SourceFiles="@(_AudioFiles)" DestinationFolder="$(BepInExDir)\plugins\InferiusQoL\Assets\" SkipUnchangedFiles="false" />
 		<Copy SourceFiles="@(_TeleportTextureFiles)" DestinationFolder="$(BepInExDir)\plugins\InferiusQoL\Assets\" SkipUnchangedFiles="false" />
 		<Message Text="InferiusQoL deployed to $(BepInExDir)\plugins\InferiusQoL\" Importance="high" />
 	</Target>

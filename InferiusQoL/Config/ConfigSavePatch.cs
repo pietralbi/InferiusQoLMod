@@ -7,6 +7,7 @@ using InferiusQoL.Features.Batteries;
 using InferiusQoL.Features.CoralShellRegen;
 using InferiusQoL.Features.InventoryStacking;
 using InferiusQoL.Features.InventoryResize;
+using InferiusQoL.Features.LockerInterior;
 using InferiusQoL.Features.LockerResize;
 using InferiusQoL.Features.OxygenRefill;
 using InferiusQoL.Features.ScrollableInventory;
@@ -64,6 +65,7 @@ public static class ConfigSavePatch
             InventoryStackingFeature.ApplyRuntime();
             ScrollableInventoryFeature.ApplyRuntime();
             StorageContainer_Awake_Patch.ApplyRuntime();
+            LockerInteriorFeature.ApplyRuntime();
             OxygenRefillFeature.ApplyRuntime();
             BaseGlassHullFeature.ApplyRuntime(singleton);
             BatteryItems.ApplyRuntime(singleton);
