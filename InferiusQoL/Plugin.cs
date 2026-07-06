@@ -12,6 +12,7 @@ using InferiusQoL.Features.Backpacks;
 using InferiusQoL.Features.Batteries;
 using InferiusQoL.Features.ExosuitSpeed;
 using InferiusQoL.Features.ExosuitSonar;
+using InferiusQoL.Features.EasySeeds;
 using InferiusQoL.Features.Flares;
 using InferiusQoL.Features.InventoryStacking;
 using InferiusQoL.Features.InventoryViewer;
@@ -49,6 +50,7 @@ public class Plugin : BaseUnityPlugin
     internal static bool HasRadialMenu { get; private set; }
     internal static bool HasTweaksAndFixes { get; private set; }
     internal static bool HasVisibleLockerInterior { get; private set; }
+    internal static bool HasEasySeeds { get; private set; }
 
     private void Awake()
     {
@@ -66,6 +68,7 @@ public class Plugin : BaseUnityPlugin
         QoLLog.Info(Category.Config, "Localization loaded");
 
         BaseGlassHullFeature.Init();
+        EasySeedsInput.Register();
         MobileResourceScannerInput.Register();
 
         if (cfg.ScannerRoomDrillableScanEnabled)
@@ -198,6 +201,7 @@ public class Plugin : BaseUnityPlugin
         HasRadialMenu = FindPlugin(new[] { "radialtabs", "radialcrafting", "bettercraftmenu", "guibetter" }, out var rmInfo);
         HasTweaksAndFixes = FindPlugin(new[] { "tweaksandfixes", "tweaks and fixes" }, out var tfInfo);
         HasVisibleLockerInterior = FindPlugin(new[] { "visiblelockerinterior", "visible locker interior", "com.russjudge.visiblelockerinterior" }, out var vliInfo);
+        HasEasySeeds = FindPlugin(new[] { "easyseeds", "com.uhm029.subnautica.easyseeds" }, out var esInfo);
 
         LogDetection("CustomizedStorage", "locker resize", HasCustomizedStorage, csInfo);
         LogDetection("AdvancedInventory", "scrollable container", HasAdvancedInventory, aiInfo);
@@ -215,6 +219,12 @@ public class Plugin : BaseUnityPlugin
                 + "uninstall the original EasyCraft so the patches do not conflict.");
         else
             QoLLog.Info(Category.Core, "EasyCraft not detected (our AutoCraft port is active).");
+        if (HasEasySeeds)
+            QoLLog.Warning(Category.Core,
+                $"Original EasySeeds detected: {esInfo}. Our Easy Seeds feature is native now - "
+                + "uninstall EasySeeds.dll so the reticle prompts and harvest handlers do not conflict.");
+        else
+            QoLLog.Info(Category.Core, "EasySeeds not detected (our Easy Seeds port is active).");
         if (HasSlotExtender)
             QoLLog.Info(Category.Core, $"SlotExtender detected: {seInfo} - extra Chip slots available for backpacks.");
         else

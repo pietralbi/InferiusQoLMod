@@ -441,6 +441,18 @@ public class InferiusConfig : ConfigFile
     public bool ScannerRoomDrillableScanEnabled = true;
 
     // =====================================================================
+    // Easy Seeds
+    // =====================================================================
+
+    [Toggle("Enable Easy Seeds", Order = 1425)]
+    public bool EasySeedsEnabled = true;
+
+    [Choice("  Harvest modifier",
+        new[] { "Shift", "None", "Ctrl", "Alt", "LeftShift", "RightShift", "LeftCtrl", "RightCtrl", "LeftAlt", "RightAlt" },
+        Order = 1426)]
+    public string EasySeedsHarvestModifier = "Shift";
+
+    // =====================================================================
     // Mobile Resource Scanner
     // =====================================================================
 
