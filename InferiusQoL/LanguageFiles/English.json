@@ -113,9 +113,11 @@
   "Scanner room drillables and time capsules": "Scanner room drillables and time capsules",
   "Enable Easy Seeds": "Enable Easy Seeds",
   "  Harvest modifier": "  Harvest modifier",
-  "OptionInferiusQoLHarvestSeeds": "Harvest plant seeds",
-  "OptionDesc_InferiusQoLHarvestSeeds": "Harvest seeds from the targeted plant.",
+  "OptionInferiusQoLHarvestSeeds": "Harvest plant",
+  "OptionDesc_InferiusQoLHarvestSeeds": "Harvest from the targeted plant.",
+  "InferiusQoL.EasySeeds.Harvest": "Harvest",
   "InferiusQoL.EasySeeds.HarvestSeeds": "Harvest seeds",
+  "InferiusQoL.EasySeeds.HarvestPlant": "Harvest plant",
 
   "Enable Mobile Resource Scanner": "Enable Mobile Resource Scanner",
   "  Require PDA scan entries": "  Require PDA scan entries",

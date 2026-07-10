@@ -233,9 +233,9 @@ public static class SeamothTurboItems
         Ingredients = new List<Ingredient>
         {
             new Ingredient(MK2, 1),
-            new Ingredient(TechType.Kyanite, 2),
+            new Ingredient(TechType.Nickel, 2),
+            new Ingredient(TechType.Sulphur, 2),
             new Ingredient(TechType.Polyaniline, 1),
-            new Ingredient(TechType.EnameledGlass, 1),
         }
     };
 

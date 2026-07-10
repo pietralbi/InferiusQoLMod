@@ -447,9 +447,12 @@ public class InferiusConfig : ConfigFile
     [Toggle("Enable Easy Seeds", Order = 1425)]
     public bool EasySeedsEnabled = true;
 
+    [Toggle("  Require empty hands", Order = 1426)]
+    public bool EasySeedsRequireEmptyHands = true;
+
     [Choice("  Harvest modifier",
         new[] { "Shift", "None", "Ctrl", "Alt", "LeftShift", "RightShift", "LeftCtrl", "RightCtrl", "LeftAlt", "RightAlt" },
-        Order = 1426)]
+        Order = 1427)]
     public string EasySeedsHarvestModifier = "Shift";
 
     // =====================================================================

@@ -120,9 +120,11 @@
   "Scanner room drillables and time capsules": "Skenerová místnost: velká ložiska a časové kapsle",
   "Enable Easy Seeds": "Povolit Easy Seeds",
   "  Harvest modifier": "  Modifikátor sklizně",
-  "OptionInferiusQoLHarvestSeeds": "Sklidit semena rostliny",
-  "OptionDesc_InferiusQoLHarvestSeeds": "Sklidí semena z cílené rostliny.",
+  "OptionInferiusQoLHarvestSeeds": "Sklidit rostlinu",
+  "OptionDesc_InferiusQoLHarvestSeeds": "Sklidí cílenou rostlinu.",
+  "InferiusQoL.EasySeeds.Harvest": "Sklidit",
   "InferiusQoL.EasySeeds.HarvestSeeds": "Sklidit semena",
+  "InferiusQoL.EasySeeds.HarvestPlant": "Sklidit rostlinu",
 
   "Enable Mobile Resource Scanner": "Povolit mobilní skener surovin",
   "  Require PDA scan entries": "  Vyžadovat záznamy v PDA",
@@ -187,7 +189,7 @@
   "Tooltip_InferiusSeamothTurboMK2": "Vylepšené turbo s vyšším rychlostním stropem a spotřebou. Craft spotřebuje MK1 modul. Late mid-game tier.",
 
   "InferiusSeamothTurboMK3": "Seamoth Turbo Modul MK3",
-  "Tooltip_InferiusSeamothTurboMK3": "Endgame turbo s nejvyšším zrychlením a spotřebou. Craft spotřebuje MK2 modul.",
+  "Tooltip_InferiusSeamothTurboMK3": "Pokročilé turbo s nejvyšším zrychlením a spotřebou. Craft spotřebuje MK2 modul.",
 
   "InferiusExosuitSpeedMK1": "Prawn Suit Speed Modul MK1",
   "Tooltip_InferiusExosuitSpeedMK1": "Zakladni pasivni zrychleni pro Prawn Suit. Bonusy osazenych rychlostnich modulu se scitaji a zvysuji spotrebu.",
