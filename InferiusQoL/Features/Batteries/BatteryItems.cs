@@ -20,10 +20,9 @@ using UnityEngine;
 /// and re-applied to loaded custom battery instances when the config changes.
 ///
 /// Recept:
-///   Reinforced Battery: vanilla Battery + Ruby x2 + Magnetite + WiringKit
-///   Reinforced Power Cell: vanilla Power Cell + Ruby x2 + Magnetite + WiringKit
-///   Hyper Battery: Ion Battery + Magnetite x2 + Kyanite + AdvancedWiringKit
-///   Hyper Power Cell: Hyper Battery + Magnetite x2 + Kyanite + AdvancedWiringKit
+///   Reinforced: vanilla battery/cell + Ruby x2 + Magnetite + WiringKit (SN).
+///   BZ uses Diamond instead of Magnetite, and one Ruby for the tool battery.
+///   Hyper: ion battery/cell + Magnetite x2 (SN) or Nickel (BZ) + Kyanite + AdvancedWiringKit.
 /// </summary>
 public static class BatteryItems
 {
@@ -61,7 +60,7 @@ public static class BatteryItems
         ReinforcedBattery = RegisterBattery(
             classId: "InferiusReinforcedBattery",
             displayName: "Reinforced Battery",
-            description: "Higher-capacity battery.",
+            description: "Rechargeable battery with reinforced high-density energy storage.",
             cloneFrom: TechType.Battery,
             unlockAfter: TechType.Battery,
             isPowerCell: false,
@@ -72,8 +71,13 @@ public static class BatteryItems
                 Ingredients = new List<Ingredient>
                 {
                     new Ingredient(TechType.Battery, 1),
+#if BELOWZERO
+                    new Ingredient(TechType.AluminumOxide, 1),
+                    new Ingredient(TechType.Diamond, 1),
+#else
                     new Ingredient(TechType.AluminumOxide, 2),
                     new Ingredient(TechType.Magnetite, 1),
+#endif
                     new Ingredient(TechType.WiringKit, 1),
                 }
             });
@@ -81,7 +85,7 @@ public static class BatteryItems
         ReinforcedPowerCell = RegisterBattery(
             classId: "InferiusReinforcedPowerCell",
             displayName: "Reinforced Power Cell",
-            description: "Higher-capacity power cell.",
+            description: "Rechargeable power cell with reinforced high-density energy storage.",
             cloneFrom: TechType.PowerCell,
             unlockAfter: TechType.PowerCell,
             isPowerCell: true,
@@ -93,7 +97,11 @@ public static class BatteryItems
                 {
                     new Ingredient(TechType.PowerCell, 1),
                     new Ingredient(TechType.AluminumOxide, 2),
+#if BELOWZERO
+                    new Ingredient(TechType.Diamond, 1),
+#else
                     new Ingredient(TechType.Magnetite, 1),
+#endif
                     new Ingredient(TechType.WiringKit, 1),
                 }
             });
@@ -104,7 +112,7 @@ public static class BatteryItems
         HyperBattery = RegisterBattery(
             classId: "InferiusHyperBattery",
             displayName: "Hyper Battery",
-            description: "Advanced battery. Highest capacity available.",
+            description: "High-density rechargeable battery incorporating alien ion technology.",
             cloneFrom: TechType.PrecursorIonBattery,
             unlockAfter: TechType.PrecursorIonBattery,
             isPowerCell: false,
@@ -115,7 +123,11 @@ public static class BatteryItems
                 Ingredients = new List<Ingredient>
                 {
                     new Ingredient(TechType.PrecursorIonBattery, 1),
+#if BELOWZERO
+                    new Ingredient(TechType.Nickel, 1),
+#else
                     new Ingredient(TechType.Magnetite, 2),
+#endif
                     new Ingredient(TechType.Kyanite, 1),
                     new Ingredient(TechType.AdvancedWiringKit, 1),
                 }
@@ -124,7 +136,7 @@ public static class BatteryItems
         HyperPowerCell = RegisterBattery(
             classId: "InferiusHyperPowerCell",
             displayName: "Hyper Power Cell",
-            description: "Advanced power cell. Highest capacity available.",
+            description: "High-density rechargeable power cell incorporating alien ion technology.",
             cloneFrom: TechType.PrecursorIonPowerCell,
             unlockAfter: TechType.PrecursorIonPowerCell,
             isPowerCell: true,
@@ -135,7 +147,11 @@ public static class BatteryItems
                 Ingredients = new List<Ingredient>
                 {
                     new Ingredient(TechType.PrecursorIonPowerCell, 1),
+#if BELOWZERO
+                    new Ingredient(TechType.Nickel, 1),
+#else
                     new Ingredient(TechType.Magnetite, 2),
+#endif
                     new Ingredient(TechType.Kyanite, 1),
                     new Ingredient(TechType.AdvancedWiringKit, 1),
                 }

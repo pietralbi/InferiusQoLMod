@@ -2,6 +2,68 @@
 
 Vsechny zmeny v Inferius Quality of Life modu.
 
+## Unreleased
+
+- Fixed merged tanks retaining an older saved oxygen supply above their configured capacity (for example, 540 remaining with a 450-capacity MK3). Reconcile on load, equip and settings changes; clamp excess oxygen without refilling partially used tanks. Prefabs now read current settings rather than startup multipliers. Added lifecycle regression checks for both games.
+- Rewrote every added item's English/Czech description and registration fallback as native-style equipment text. Removed configuration/default values, hardcoded tank capacity, recipe/unlock instructions and plugin recommendations. Current oxygen/charge stays in the game's secondary tooltip; BZ vehicle descriptions retain the correct vehicle names.
+
+- Balance pass (both games): merged tanks now consume/unlock from two obtainable Ultra High Capacity Tanks, fixing the Below Zero cut-content prerequisite. Fresh defaults: 270/360/450/450 tank oxygen, 1000/2000 Hyper energy, five-item stacks, no free inventory column, 60/s oxygen refill and spare-tank auto-refill off. Existing serialized settings are retained.
+- Spread progression: Large Backpack uses Synthetic Fibers instead of Kyanite, MK3 tank uses 2 Nickel instead of Kyanite, and teleport efficiency MK2 uses 2 Nickel instead of Kyanite. BZ Medium Backpack uses Wiring Kit + Diamond instead of Advanced Wiring Kit; BZ reinforced batteries use Diamond instead of Magnetite (one Ruby for the tool battery, two for the cell), MK2 tank uses 2 Ruby instead of Magnetite, and Hyper uses Nickel instead of 2 Magnetite. BZ Jump Jet MK2 consumes native jets + 2 Nickel + Ruby + 2 Titanium; SN keeps its late recipe. Jet defaults: SN 120% hover / 175% thrust consumption; BZ 130% / 150%. See BALANCE.md for recipes, rationale, existing-config guidance and validation.
+
+- Restored the eight original Subnautica Stasis Rifle arm-animation clips into Below Zero's otherwise unchanged player controller, replacing the mismatched Propulsion Cannon workaround. Restored the missing original illumination mask so the rifle body no longer glows solid white. Retains native rifle draw, first-use, charging, firing, reload, bash and holster behaviour. Existing rifles are supported.
+
+- Water filtration (both games): fill both salt and both water output stacks to the configured maximum, including when all four inventory slots are occupied. Resume after taking part of a stack or increasing the stack limit; water respects the consumables stacking option.
+
+- Below Zero: fixed Preston's Delight stacking with the consumables option, including merging after pickup. Feeding adult or baby snow stalkers consumes one fruit from a stack.
+
+- Easy Craft (both games): exclude vehicle storage from interior and range searches, including Prawns docked beneath the base/Cyclops hierarchy and Below Zero Seatruck module inventories (including aquariums). Player inventory and eligible base/Cyclops/drop-pod storage remain available. Verified Subnautica's docking reparenting and added regression coverage for both targets.
+
+- Inventory stacking: first aid kits now stack by default, with a separate "First aid kits stackable" option independent of the consumables setting. Uses the configured maximum stack size in both games.
+
+- Below Zero: enabled the retained native Stasis Rifle with its original Subnautica recipe (computer chip, battery, 2 magnetite, titanium), 2x2 inventory size and five-second Fabricator craft time. Unlocks after learning both the Modification Station and Parallel Processing Unit blueprints, including existing saves; available in Creative. Added a default-on restart-required option, English/Czech text and `qol_status` reporting. Subnautica's rifle is unchanged.
+
+- Verified Aquarium Breeding also covers both tanks in Below Zero's Seatruck Aquarium Module through its existing Aquarium hooks. Each side breeds independently and respects its eight visual slots. Added regression coverage for separate pairs, both tanks breeding and capacity limits.
+
+- Auto-craft now checks blueprint unlocks for every recipe in the ingredient chain in both games. Locked intermediates (such as Below Zero's Parallel Processing Unit or ion battery) no longer make recipes or tooltip ingredients appear craftable, and cannot be auto-crafted. Existing items can still be used without their blueprint.
+
+- Fixed Seatruck recovery scanning detaching installed upgrades: replaced StorageHelper.ScanItems (which constructs InventoryItems and removes previous container bindings) with read-only component inspection. Reuse original inventory wrappers, skip already equipped/duplicate upgrade types before adding, and require an existing empty slot. Recovery also reattaches unassigned solar/other compatible module objects left behind by the earlier scan without creating replacement items. Tests now model native wrapper/container side effects and verify solar preservation, solar recovery, duplicate suppression and occupied-slot protection.
+
+- Fixed a regression in Seatruck slot synchronization during save loading: an equip callback could pre-create later serialized slots, causing vanilla RestoreEquipment to skip their modules. Synchronization now updates only slot indexes and cooldown/charge arrays; native equipment restoration owns slot creation. After loading, reattach any original depth-module objects left unassigned under the upgrade container by the previous bug; never spawn replacements or overwrite occupied slots. Added coverage for solar/depth restoration, repeated loads and orphan recovery without duplication.
+
+- Below Zero Seatruck compatibility: reconcile extended slot indexes and cooldown/charge arrays after initialization, save loading and pilot entry; replace readonly slot-list reads with a shared mutable snapshot so module callbacks and the HUD use the same slots. Recalculate depth protection from equipped hull modules after swaps and loading, and tolerate stale HUD slot indexes. Mobile scanner source checks now reject destroyed Unity player/Seatruck objects before accessing components. Added regression coverage for all twelve module slots, depth-tier changes/removal, cooldown preservation and player teardown.
+
+- Localization: completed English/Czech entries for all custom item names and tooltips, newer submod options, Dynamic Scanner Blips graphics settings, Inventory Viewer, Locker Mover, Teleport Beacon, stack split/restore dialogs and in-game console output. Language files remain authoritative after Nautilus item registration; game-specific tooltip overrides use the same flat key/value format. Added coverage checks for all 27 registered items and both game targets.
+
+- Dynamic Scanner Blips performance: cache pooled blip renderers and localized names per tracker; reuse formatted labels until their resource, rounded distance, language or Show Distance setting changes. Restore labels overwritten by vanilla/other HUD patches, invalidate same-language reloads and release caches on tracker destruction. Camera transforms are read once per styling pass; smooth size and opacity behavior and all original defaults are retained.
+- Added renderer-lookup/text-write counters and warmed allocation tests, covering pooled components, threshold crossings, language changes, options and scanner integration in both games.
+
+- Scanner integration: isolated portable-scanner linger, refresh scheduling, discovery order, buffers, warning throttles and vehicle target count per HUD tracker. Tracker destruction releases the state so a second save starts cleanly.
+- Scanner handovers refresh once after switching handheld/vehicle/resource, retain accumulated targets throughout linger, and restore vanilla's ten-second cadence when mobile ownership ends. Rendering and ordinary resource/camera callbacks do not add charged scans.
+- Scanner performance: share source eligibility checks within each frame, reuse vehicle contexts and target-sort buffers, resolve discovery keys outside sort comparisons, and update vehicle count text only when its value changes. Defaults, scan energy formulas, target accumulation/eviction and dynamic blip appearance are retained.
+- Added combined scanner/Dynamic Blips tests for both games, including energy counts, depletion, collection, linger, source handovers, tracker recreation, visibility transpiler arguments and warmed allocation checks. Resource removal no longer deletes unrelated targets with empty IDs.
+
+- Aquarium Breeding: added a runtime interval slider from 5–100 game minutes in steps of 5. New default is 20 game minutes (1200 game seconds / one game day), verified against `CreatureEgg.daysBeforeHatching = 1` and `GetHatchDuration() = 1200 * daysBeforeHatching` in both games (without the fast-hatch cheat; egg prefabs may override the day count). Species staggering scales with the interval; changes reschedule breeding and cancel pending births from the previous interval.
+
+- Ported Aquarium Breeding 1.0.0 for Subnautica and Below Zero: small aquarium fish breed once per same-species pair at a configurable interval with scaled species offsets. Added an enabled-by-default runtime toggle and `qol_status` diagnostics (the original has no options). Standalone Aquarium Breeding takes precedence. Uses the shared LateUpdate hook because BZ has no Aquarium.Update; serial prefab spawning rechecks parents/capacity/lifetime and handles save-loaded tanks without duplicate batches.
+
+- Ported Dynamic Scanner Blips 1.1.2 with its original distance scaling, labels, Graphics options and saved-setting keys. Defaults: 20% minimum size, 100 m threshold, 70% far opacity, distance labels on (original opacity slider reset remains 50%). Enabled by default; standalone plugin takes precedence.
+
+- Below Zero: ported SeatruckThermalAndSolar as Seatruck Solar Charger Module and Seatruck Thermal Reactor Module. Passive modules, native Seatruck Fabricator recipes, creative unlocks, English/Czech names, runtime toggles/rate sliders and `qol_status` diagnostics.
+- Balance: retained source recipes (thermal requires Kyanite), solar 200 m falloff, solar 1 energy/s cap and the vanilla Cyclops thermal curve (30–60 C) scaled to 0.5 energy/s for Seatruck standard-cell capacity at default settings and no same-type stacking; standardized crafting to 5 seconds. Charging uses simulation time, handles loaded equipment and stops immediately on module removal or feature disable.
+- Migration: retained original SeatruckSolar/SeatruckThermal prefab IDs. Standalone plugins take precedence per module to prevent duplicate registration or charging; remove their DLLs to use Inferius settings.
+
+- Below Zero: added unlimited Table Coral Sample harvesting from Shelf Coral and Coral Bridges. One sample per knife hit; no coral damage, depletion or final state. Configurable and enabled by default.
+
+- Pridan samostatny `BelowZero` build proti nativnim Below Zero assemblies.
+- Build-time publicizer nahradil sdileny SN-only `Assembly-CSharp-publicized.dll`.
+- Pridana validace game/BepInEx/Nautilus dependencies a bezpecny dual-game deploy.
+- Inventory Stacking, Scrollable Inventory, Backpacks, Tank Welder a Mobile Resource Scanner maji nativni Below Zero compile/runtime cesty.
+- Mobile Resource Scanner registruje jeden spolecny vehicle modul: Seatruck/Prawn v BZ, Seamoth/Prawn v SN a pouziva BZ Deconstruct bind (default Q) pro handheld menu.
+- SN-only Seamoth Turbo a dosud neportovane Prawn Speed/Sonar zustavaji v BZ centralne guardnute.
+  Harmony uz jejich patch classy v BZ vubec nezpracovava.
+- Scanner Room v BZ zachovava drillable deposits, ale kompilacne i runtime
+  vynechava Time Capsules.
+
 ## v0.4.1
 
 ### Pridano

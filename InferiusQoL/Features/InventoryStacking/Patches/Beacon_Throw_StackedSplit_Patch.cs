@@ -61,10 +61,12 @@ internal static class Beacon_Throw_StackedSplit_Patch
 		{
 			((Behaviour)component2).enabled = true;
 		}
+#if SUBNAUTICA
 		if ((Object)(object)component.beaconOnLoop != (Object)null)
 		{
 			component.beaconOnLoop.Play();
 		}
+#endif
 		Stack.Add(srcP, -1);
 		Stack.SuppressMerge = false;
 		StackIconRefresher.Trigger();

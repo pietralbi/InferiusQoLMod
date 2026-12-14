@@ -29,8 +29,8 @@ internal sealed class MobileResourceScannerMenu : uGUI_InputGroup, uGUI_IButtonR
     private void OnEnable()
     {
         uGUI_LegendBar.ClearButtons();
-        uGUI_LegendBar.ChangeButton(0, GameInput.FormatButton(GameInput.Button.UICancel, false), Language.main.GetFormat("Back"));
-        uGUI_LegendBar.ChangeButton(1, GameInput.FormatButton(GameInput.Button.UISubmit, false), Language.main.GetFormat("ItemSelectorSelect"));
+        uGUI_LegendBar.ChangeButton(0, InputCompatibility.FormatButton(GameInput.Button.UICancel), Language.main.GetFormat("Back"));
+        uGUI_LegendBar.ChangeButton(1, InputCompatibility.FormatButton(GameInput.Button.UISubmit), Language.main.GetFormat("ItemSelectorSelect"));
     }
 
     public override void OnDisable()

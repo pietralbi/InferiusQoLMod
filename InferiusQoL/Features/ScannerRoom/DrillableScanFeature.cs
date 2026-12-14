@@ -14,6 +14,7 @@ internal static class DrillableScanFeature
     private static readonly Dictionary<TechType, (string IconFile, TechType FallbackTechType)> TargetIcons = new Dictionary<TechType, (string IconFile, TechType FallbackTechType)>
     {
         { TechType.Databox, ("DataboxScanner.png", TechType.Scanner) },
+#if SUBNAUTICA
         { TechType.TimeCapsule, ("TimeCapsuleScanner.png", TechType.Scanner) },
         { TechType.ReaperLeviathan, ("ReaperLeviathanScanner.png", TechType.Scanner) },
         { TechType.GhostLeviathan, ("GhostLeviathanScanner.png", TechType.Scanner) },
@@ -28,6 +29,7 @@ internal static class DrillableScanFeature
         { TechType.SeaEmperorLeviathan, ("SeaEmperorLeviathanScanner.png", TechType.Scanner) },
         { TechType.SeaEmperorJuvenile, ("SeaEmperorJuvenileScanner.png", TechType.Scanner) },
         { TechType.SeaEmperorBaby, ("SeaEmperorBabyScanner.png", TechType.Scanner) },
+#endif
     };
 
     private static readonly Dictionary<TechType, (string IconFile, TechType FallbackTechType)> DrillableIcons = new Dictionary<TechType, (string IconFile, TechType FallbackTechType)>
@@ -42,7 +44,11 @@ internal static class DrillableScanFeature
         { TechType.DrillableGold, ("DrillableGold.png", TechType.Gold) },
         { TechType.DrillableMagnetite, ("DrillableMagnetite.png", TechType.Magnetite) },
         { TechType.DrillableLithium, ("DrillableLithium.png", TechType.Lithium) },
+#if BELOWZERO
+        { TechType.DrillableUranium, ("DrillableUranium.png", TechType.UraniniteCrystal) },
+#else
         { TechType.DrillableUranium, ("DrillableUranium.png", TechType.Uranium) },
+#endif
         { TechType.DrillableAluminiumOxide, ("DrillableAluminiumOxide.png", TechType.AluminumOxide) },
         { TechType.DrillableNickel, ("DrillableNickel.png", TechType.Nickel) },
         { TechType.DrillableKyanite, ("DrillableKyanite.png", TechType.Kyanite) },
@@ -97,6 +103,7 @@ internal static class DrillableScanFeature
         return "Deposit";
     }
 
+#if SUBNAUTICA
     internal static void EnsureTimeCapsuleDetectable()
     {
         EnsureTimeCapsuleWorldEntity();
@@ -158,6 +165,7 @@ internal static class DrillableScanFeature
 
         tracker.Unregister();
     }
+#endif
 
     internal static void ApplyScannerIcon(uGUI_Icon icon, TechType techType)
     {
@@ -179,6 +187,7 @@ internal static class DrillableScanFeature
     }
 }
 
+#if SUBNAUTICA
 [HarmonyPatch(typeof(ResourceTrackerDatabase), nameof(ResourceTrackerDatabase.Start))]
 internal static class ScannerRoom_ResourceTrackerDatabase_Start_Patch
 {
@@ -218,6 +227,7 @@ internal static class ScannerRoom_TimeCapsule_Collect_Patch
         DrillableScanFeature.UnregisterTimeCapsule(__instance);
     }
 }
+#endif
 
 [HarmonyPatch(typeof(ResourceTracker), nameof(ResourceTracker.Start))]
 internal static class ScannerRoom_ResourceTracker_Start_Patch

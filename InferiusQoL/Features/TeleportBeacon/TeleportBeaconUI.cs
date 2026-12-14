@@ -1,5 +1,6 @@
 namespace InferiusQoL.Features.TeleportBeacon;
 
+using InferiusQoL.Localization;
 using InferiusQoL.Config;
 using InferiusQoL.Logging;
 using UnityEngine;
@@ -51,43 +52,43 @@ public class TeleportBeaconUI : MonoBehaviour
         GUI.skin.button.fontSize = 13;
         GUI.skin.textField.fontSize = 14;
 
-        _windowRect = GUILayout.Window(10_345_210, _windowRect, DrawWindow, "Teleport Beacon");
+        _windowRect = GUILayout.Window(10_345_210, _windowRect, DrawWindow, L.Get("InferiusTeleportBeacon"));
     }
 
     private void DrawWindow(int windowID)
     {
         if (_beacon == null) return;
 
-        GUILayout.Label("Beacon name:");
+        GUILayout.Label(L.Get("InferiusQoL.Teleport.BeaconName"));
         GUILayout.BeginHorizontal();
         _nameEdit = GUILayout.TextField(_nameEdit ?? "", GUILayout.Width(350));
-        if (GUILayout.Button("Save", GUILayout.Width(80)))
+        if (GUILayout.Button(L.Get("InferiusQoL.Teleport.Save"), GUILayout.Width(80)))
         {
             var data = _beacon.Data;
-            data.name = string.IsNullOrWhiteSpace(_nameEdit) ? "Beacon" : _nameEdit.Trim();
+            data.name = string.IsNullOrWhiteSpace(_nameEdit) ? L.Get("InferiusQoL.Teleport.DefaultName") : _nameEdit.Trim();
             TeleportBeaconSaveManager.Update(data);
-            _statusMessage = "Name saved";
+            _statusMessage = L.Get("InferiusQoL.Teleport.NameSaved");
             QoLLog.Info(Category.Teleport, $"Renamed beacon {_beacon.Id} to '{data.name}'");
         }
         GUILayout.EndHorizontal();
 
         GUILayout.Space(10);
-        GUILayout.Label($"Efficiency chip: {ChipSlotText()}");
+        GUILayout.Label(L.Get("InferiusQoL.Teleport.ChipSlot", ChipSlotText()));
         GUILayout.BeginHorizontal();
         if (_beacon.Data.efficiencyTier > 0)
         {
-            if (GUILayout.Button("Remove chip", GUILayout.Width(120)))
+            if (GUILayout.Button(L.Get("InferiusQoL.Teleport.RemoveChip"), GUILayout.Width(120)))
                 RemoveChip();
         }
         else
         {
-            if (GUILayout.Button("Install best chip", GUILayout.Width(160)))
+            if (GUILayout.Button(L.Get("InferiusQoL.Teleport.InstallChip"), GUILayout.Width(160)))
                 InstallBestChip();
         }
         GUILayout.EndHorizontal();
 
         GUILayout.Space(10);
-        GUILayout.Label("Destinations:");
+        GUILayout.Label(L.Get("InferiusQoL.Teleport.Destinations"));
 
         _scrollPosition = GUILayout.BeginScrollView(_scrollPosition, GUILayout.Height(280));
 
@@ -96,7 +97,7 @@ public class TeleportBeaconUI : MonoBehaviour
         {
             GUILayout.BeginHorizontal(GUI.skin.box);
             GUILayout.Label(_beacon.GetDestinationLabel(b), GUILayout.Width(330));
-            if (GUILayout.Button("Teleport", GUILayout.Width(100), GUILayout.Height(40)))
+            if (GUILayout.Button(L.Get("InferiusQoL.Teleport.Teleport"), GUILayout.Width(100), GUILayout.Height(40)))
             {
                 if (_beacon.TryTeleportTo(b, out string reason))
                 {
@@ -104,7 +105,7 @@ public class TeleportBeaconUI : MonoBehaviour
                 }
                 else
                 {
-                    _statusMessage = "Failed: " + reason;
+                    _statusMessage = L.Get("InferiusQoL.Teleport.Failed", reason);
                 }
             }
             GUILayout.EndHorizontal();
@@ -113,7 +114,7 @@ public class TeleportBeaconUI : MonoBehaviour
 
         if (otherBeacons.Count == 0)
         {
-            GUILayout.Label("No other beacons exist. Build another one elsewhere.");
+            GUILayout.Label(L.Get("InferiusQoL.Teleport.NoDestinations"));
         }
 
         GUILayout.EndScrollView();
@@ -123,7 +124,7 @@ public class TeleportBeaconUI : MonoBehaviour
         if (!string.IsNullOrEmpty(_statusMessage))
             GUILayout.Label(_statusMessage);
 
-        if (GUILayout.Button("Close", GUILayout.Height(30)))
+        if (GUILayout.Button(L.Get("InferiusQoL.Teleport.Close"), GUILayout.Height(30)))
         {
             Hide();
         }
@@ -141,10 +142,10 @@ public class TeleportBeaconUI : MonoBehaviour
         if (_beacon == null) return "-";
         return _beacon.Data.efficiencyTier switch
         {
-            1 => "MK1 (" + InferiusConfig.Instance.TeleportEfficiencyMK1Percent + "% of base cost)",
-            2 => "MK2 (" + InferiusConfig.Instance.TeleportEfficiencyMK2Percent + "% of base cost)",
-            3 => "MK3 (" + InferiusConfig.Instance.TeleportEfficiencyMK3Percent + "% of base cost)",
-            _ => "empty",
+            1 => L.Get("InferiusQoL.Teleport.ChipCost", 1, InferiusConfig.Instance.TeleportEfficiencyMK1Percent),
+            2 => L.Get("InferiusQoL.Teleport.ChipCost", 2, InferiusConfig.Instance.TeleportEfficiencyMK2Percent),
+            3 => L.Get("InferiusQoL.Teleport.ChipCost", 3, InferiusConfig.Instance.TeleportEfficiencyMK3Percent),
+            _ => L.Get("InferiusQoL.Teleport.Empty"),
         };
     }
 
@@ -157,7 +158,7 @@ public class TeleportBeaconUI : MonoBehaviour
         var (tier, tt) = TeleportEfficiencyChips.FindHighestInInventory();
         if (tier == 0 || tt == TechType.None)
         {
-            _statusMessage = "No efficiency chip in inventory";
+            _statusMessage = L.Get("InferiusQoL.Teleport.NoChipInInventory");
             return;
         }
 
@@ -174,7 +175,7 @@ public class TeleportBeaconUI : MonoBehaviour
         }
         if (items.Count == 0)
         {
-            _statusMessage = "Chip not found";
+            _statusMessage = L.Get("InferiusQoL.Teleport.ChipNotFound");
             return;
         }
 
@@ -185,7 +186,7 @@ public class TeleportBeaconUI : MonoBehaviour
         data.efficiencyTier = tier;
         TeleportBeaconSaveManager.Update(data);
 
-        _statusMessage = $"Installed MK{tier} chip";
+        _statusMessage = L.Get("InferiusQoL.Teleport.ChipInstalled", tier);
         InferiusQoL.Logging.QoLLog.Info(
             InferiusQoL.Logging.Category.Teleport,
             $"Beacon '{_beacon.Data.name}' installed efficiency chip MK{tier}");
@@ -198,13 +199,13 @@ public class TeleportBeaconUI : MonoBehaviour
         var tier = _beacon.Data.efficiencyTier;
         if (tier == 0)
         {
-            _statusMessage = "No chip installed";
+            _statusMessage = L.Get("InferiusQoL.Teleport.NoChipInstalled");
             return;
         }
 
         if (!TeleportEfficiencyChips.TryGiveChipToPlayer(tier))
         {
-            _statusMessage = "Inventory full";
+            _statusMessage = L.Get("InferiusQoL.Teleport.InventoryFull");
             return;
         }
 
@@ -212,6 +213,6 @@ public class TeleportBeaconUI : MonoBehaviour
         data.efficiencyTier = 0;
         TeleportBeaconSaveManager.Update(data);
 
-        _statusMessage = $"Removed MK{tier} chip";
+        _statusMessage = L.Get("InferiusQoL.Teleport.ChipRemoved", tier);
     }
 }

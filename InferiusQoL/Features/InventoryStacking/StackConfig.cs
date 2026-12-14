@@ -11,7 +11,7 @@ public static class StackConfig
 
 	public const int MaxStack = 100;
 
-	public const int DefaultMaxStack = 10;
+	public const int DefaultMaxStack = 5;
 
 	public const float DefaultSplitMergeProtectionSeconds = 10f;
 
@@ -38,6 +38,8 @@ public static class StackConfig
 	public static KeyCode MergeAllKey => ToKeyCode(InferiusConfig.Instance.InventoryStackingMergeAllKey, KeyCode.LeftShift);
 
 	public static bool ConsumablesStackable => InferiusConfig.Instance.InventoryStackingConsumablesStackable;
+
+	public static bool FirstAidKitsStackable => InferiusConfig.Instance.InventoryStackingFirstAidKitsStackable;
 
 	public static bool VehicleUpgradesStackable => InferiusConfig.Instance.InventoryStackingVehicleUpgradesStackable;
 

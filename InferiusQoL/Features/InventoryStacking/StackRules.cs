@@ -51,13 +51,19 @@ internal static class StackRules
 
 	internal static bool IsConsumableStackingCandidate(Pickupable pickupable)
 	{
-		if ((Object)(object)pickupable == (Object)null || !StackConfig.ConsumablesStackable)
+		if ((Object)(object)pickupable == (Object)null)
 		{
 			return false;
 		}
 
 		TechType techType = pickupable.GetTechType();
-		if (IsVanillaSmallCatchFishTech(techType) || IsVanillaConsumableWaterTech(techType))
+		if (techType == TechType.FirstAidKit)
+			return StackConfig.FirstAidKitsStackable;
+
+		if (!StackConfig.ConsumablesStackable)
+			return false;
+
+		if (IsVanillaSmallCatchFishTech(techType) || IsVanillaConsumableTech(techType))
 		{
 			return true;
 		}
@@ -76,6 +82,10 @@ internal static class StackRules
 		{
 			signature |= 2;
 		}
+		if (StackConfig.FirstAidKitsStackable)
+		{
+			signature |= 4;
+		}
 		return signature;
 	}
 
@@ -83,6 +93,10 @@ internal static class StackRules
 	{
 		var techType = pickupable.GetTechType();
 		var techId = (int)techType;
+
+		// Medical supplies have their own option, independent of food and water.
+		if (techType == TechType.FirstAidKit)
+			return StackConfig.FirstAidKitsStackable;
 
 		if (IsNeverStackableTechId(techId))
 			return false;
@@ -97,8 +111,8 @@ internal static class StackRules
 		if (StackConfig.ConsumablesStackable && IsVanillaSmallCatchFishTech(techType))
 			return true;
 
-		if (StackConfig.ConsumablesStackable && IsVanillaConsumableWaterTech(techType))
-			return true;
+		if (IsVanillaConsumableTech(techType))
+			return StackConfig.ConsumablesStackable;
 
 		var isEatable = (Object)(object)((Component)pickupable).GetComponentInChildren<Eatable>(true) != (Object)null;
 		if (!StackConfig.ConsumablesStackable && isEatable)
@@ -140,7 +154,7 @@ internal static class StackRules
 
 	private static bool IsNeverStackableTechId(int techId)
 	{
-		return techId is 64 or 513 or 524 or 525 or 759 or 1807 or 2250 or 2251;
+		return techId is 64 or 524 or 525 or 759 or 1807 or 2250 or 2251;
 	}
 
 	private static bool IsStackablePlayerTool(TechType tech)
@@ -168,9 +182,18 @@ internal static class StackRules
 
 	private static bool IsVanillaSmallCatchFishTech(TechType tech)
 	{
+		// Live food fish carry WaterParkCreature too. Recognize them before the
+		// creature guard, in both CanStack and the post-pickup merge candidate check.
+		// Keep legacy IDs: Below Zero marks several original-game enum names obsolete.
 		return (int)tech is 2501 or 2504 or 2505 or 2507
 			or 2510 or 2513 or 2515 or 2516 or 2519 or 2520
-			or 2531 or 2546 or 2554 or 2555;
+			or 2531 or 2546 or 2554 or 2555
+#if BELOWZERO
+			|| tech is TechType.SpinnerFish or TechType.Symbiote or TechType.ArcticPeeper or TechType.ArrowRay
+			or TechType.NootFish or TechType.Triops or TechType.FeatherFish or TechType.FeatherFishRed
+			or TechType.DiscusFish
+#endif
+			;
 	}
 
 	private static bool IsAlwaysStackableTech(TechType tech)
@@ -178,9 +201,15 @@ internal static class StackRules
 		return IsVanillaRawResourceTech((int)tech);
 	}
 
-	private static bool IsVanillaConsumableWaterTech(TechType tech)
+	private static bool IsVanillaConsumableTech(TechType tech)
 	{
-		return (int)tech is 4500 or 4501 or 4515 or 4516;
+		return (int)tech is 4500 or 4501 or 4515 or 4516
+#if BELOWZERO
+			// Preston's Delight is held for feeding, but must bypass the tool guard
+			// and participate in the post-pickup consumable merge pass.
+			|| tech == TechType.SnowStalkerFruit
+#endif
+			;
 	}
 
 	private static bool IsPrecursorKeyOrIonProgressionTech(int techId, string techName)

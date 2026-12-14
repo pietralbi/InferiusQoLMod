@@ -5,15 +5,18 @@
     <!--  Set GameDir here or pass /p:GameDir=... if your install differs. -->
     <!-- ============================================================ -->
     <GameDir Condition="'$(GameDir)' == '' And '$(Configuration)' == 'Subnautica' And Exists('C:\Program Files (x86)\Steam\steamapps\common\Subnautica')">C:\Program Files (x86)\Steam\steamapps\common\Subnautica</GameDir>
-    <GameDir Condition="'$(GameDir)' == '' And '$(Configuration)' == 'Subnautica'">J:\SteamLibrary\steamapps\common\Subnautica</GameDir>
+    <GameDir Condition="'$(GameDir)' == '' And '$(Configuration)' == 'Subnautica' And Exists('J:\SteamLibrary\steamapps\common\Subnautica')">J:\SteamLibrary\steamapps\common\Subnautica</GameDir>
+    <GameDir Condition="'$(GameDir)' == '' And '$(Configuration)' == 'Subnautica'">C:\Program Files (x86)\Steam\steamapps\common\Subnautica</GameDir>
+    <GameDir Condition="'$(GameDir)' == '' And '$(Configuration)' == 'BelowZero' And Exists('C:\Program Files (x86)\Steam\steamapps\common\SubnauticaZero')">C:\Program Files (x86)\Steam\steamapps\common\SubnauticaZero</GameDir>
+    <GameDir Condition="'$(GameDir)' == '' And '$(Configuration)' == 'BelowZero' And Exists('J:\SteamLibrary\steamapps\common\SubnauticaZero')">J:\SteamLibrary\steamapps\common\SubnauticaZero</GameDir>
     <GameDir Condition="'$(GameDir)' == '' And '$(Configuration)' == 'BelowZero'">C:\Program Files (x86)\Steam\steamapps\common\SubnauticaZero</GameDir>
 
-    <!-- Odvozené cesty — tyto už neměň -->
+    <!-- Derived game and mod-loader paths. Each target must use its own game files. -->
     <GameManagedDir Condition="'$(Configuration)' == 'Subnautica'">$(GameDir)\Subnautica_Data\Managed</GameManagedDir>
     <GameManagedDir Condition="'$(Configuration)' == 'BelowZero'">$(GameDir)\SubnauticaZero_Data\Managed</GameManagedDir>
     <BepInExDir>$(GameDir)\BepInEx</BepInExDir>
-    <PublicizedAssemblyCSharp>$(MSBuildThisFileDirectory)Dependency\Assembly-CSharp-publicized.dll</PublicizedAssemblyCSharp>
-    <AssemblyCSharpPath Condition="Exists('$(PublicizedAssemblyCSharp)')">$(PublicizedAssemblyCSharp)</AssemblyCSharpPath>
+    <BepInExCoreDir Condition="'$(BepInExCoreDir)' == ''">$(BepInExDir)\core</BepInExCoreDir>
+    <NautilusPath Condition="'$(NautilusPath)' == ''">$(BepInExDir)\plugins\Nautilus\Nautilus.dll</NautilusPath>
     <AssemblyCSharpPath Condition="'$(AssemblyCSharpPath)' == ''">$(GameManagedDir)\Assembly-CSharp.dll</AssemblyCSharpPath>
 
     <Configurations>Subnautica;BelowZero</Configurations>
@@ -28,27 +31,20 @@
   <ItemGroup>
     <!--<PackageReference Include="Hamunii.BepInEx.AutoPlugin" Version="2.1.0" />-->
     <PackageReference Include="BepInEx.PluginInfoProps" Version="2.1.0" />
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all" />
     <!-- BepInEx core -->
     <Reference Include="BepInEx">
-      <HintPath>$(BepInExDir)\core\BepInEx.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="BepInEx.Harmony">
-      <HintPath>$(BepInExDir)\core\BepInEx.Harmony.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Tobey.BepInExTweaks.Subnautica">
-      <HintPath>$(MSBuildThisFileDirectory)\Dependency\Tobey.BepInExTweaks.Subnautica.dll</HintPath>
+      <HintPath>$(BepInExCoreDir)\BepInEx.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="0Harmony">
-      <HintPath>$(BepInExDir)\core\0Harmony.dll</HintPath>
+      <HintPath>$(BepInExCoreDir)\0Harmony.dll</HintPath>
       <Private>False</Private>
     </Reference>
 
     <!-- Nautilus (musí být nainstalován jako plugin ve hře) -->
     <Reference Include="Nautilus">
-      <HintPath>$(BepInExDir)\plugins\Nautilus\Nautilus.dll</HintPath>
+      <HintPath>$(NautilusPath)</HintPath>
       <Private>False</Private>
     </Reference>
 
@@ -59,7 +55,8 @@
     </Reference>
 
     <!-- Herní assembly -->
-    <Reference Include="Assembly-CSharp">
+    <!-- Publicize the selected game's own assembly at build time. -->
+    <Reference Include="Assembly-CSharp" Publicize="true">
       <HintPath>$(AssemblyCSharpPath)</HintPath>
       <Private>False</Private>
     </Reference>
@@ -75,6 +72,10 @@
     </Reference>
     <Reference Include="UnityEngine.CoreModule">
       <HintPath>$(GameManagedDir)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.AnimationModule">
+      <HintPath>$(GameManagedDir)\UnityEngine.AnimationModule.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="UnityEngine.AssetBundleModule">
@@ -129,7 +130,7 @@
       <HintPath>$(GameManagedDir)\Unity.ResourceManager.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="Unity.InputSystem">
+    <Reference Include="Unity.InputSystem" Condition="'$(Configuration)' == 'Subnautica'">
       <HintPath>$(GameManagedDir)\Unity.InputSystem.dll</HintPath>
       <Private>False</Private>
     </Reference>

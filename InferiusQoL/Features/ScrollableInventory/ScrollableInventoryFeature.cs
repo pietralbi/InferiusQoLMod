@@ -41,10 +41,12 @@ public static class ScrollableInventoryFeature
         if (!EnsureAssetsLoaded())
             return;
 
+#if SUBNAUTICA
         if (guiContainer.grid != null && _gridTexture != null)
         {
             guiContainer.grid.texture = _gridTexture;
         }
+#endif
 
         var created = false;
         if (scrollRect == null)
@@ -79,6 +81,9 @@ public static class ScrollableInventoryFeature
 
     public static void ApplyRuntime()
     {
+        if (!GameCompatibility.IsFeatureSupported(GameFeature.ScrollableInventory))
+            return;
+
         foreach (var guiContainer in Resources.FindObjectsOfTypeAll<uGUI_ItemsContainer>())
         {
             if (guiContainer == null) continue;
@@ -89,7 +94,8 @@ public static class ScrollableInventoryFeature
 
     private static bool IsActive()
     {
-        return !Plugin.HasAdvancedInventory;
+        return GameCompatibility.IsFeatureSupported(GameFeature.ScrollableInventory)
+            && !Plugin.HasAdvancedInventory;
     }
 
     private static int MaxVisibleRows => Mathf.Clamp(
@@ -196,12 +202,14 @@ public static class ScrollableInventoryFeature
 
     private static void HideGridChildren(uGUI_ItemsContainer guiContainer)
     {
+#if SUBNAUTICA
         if (guiContainer.grid == null) return;
 
         foreach (Transform child in guiContainer.grid.transform)
         {
             child.gameObject.SetActive(false);
         }
+#endif
     }
 
     private static void EnsureScrollbar(ScrollRect scrollRect)

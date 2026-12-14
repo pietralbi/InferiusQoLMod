@@ -4,7 +4,12 @@ using System;
 using System.Reflection;
 using InferiusQoL.Logging;
 using Nautilus.Handlers;
+#if SUBNAUTICA
 using UnityEngine.InputSystem;
+#else
+using InferiusQoL.Config;
+using UnityEngine;
+#endif
 
 internal static class EasySeedsInput
 {
@@ -16,6 +21,18 @@ internal static class EasySeedsInput
 
     internal static GameInput.Button HarvestSeeds { get; private set; } = GameInput.Button.None;
 
+    internal static bool IsAvailable
+    {
+        get
+        {
+#if BELOWZERO
+            return _registered;
+#else
+            return HarvestSeeds != GameInput.Button.None;
+#endif
+        }
+    }
+
     internal static void Register()
     {
         if (_registered)
@@ -23,6 +40,12 @@ internal static class EasySeedsInput
 
         try
         {
+#if BELOWZERO
+            // Below Zero exposes mod keybinds in each mod's own options panel.
+            // InferiusConfig is already registered with Nautilus, so its Keybind
+            // field is the native BZ registration path.
+            HarvestSeeds = GameInput.Button.None;
+#else
             var builder = EnumHandler.AddEntry<GameInput.Button>(ButtonId, Assembly.GetExecutingAssembly());
             if (builder == null)
             {
@@ -38,6 +61,7 @@ internal static class EasySeedsInput
                     .AvoidConflicts(GameInput.Device.Keyboard)
                     .Value;
             }
+#endif
 
             _registered = true;
             QoLLog.Info(Category.EasySeeds, $"Registered Easy Seeds input as {HarvestSeeds}");
@@ -47,5 +71,23 @@ internal static class EasySeedsInput
             HarvestSeeds = GameInput.Button.None;
             QoLLog.Error(Category.EasySeeds, "Failed to register Easy Seeds input", ex);
         }
+    }
+
+    internal static bool GetButtonDown()
+    {
+#if BELOWZERO
+        return Input.GetKeyDown(InferiusConfig.Instance.EasySeedsHarvestKey);
+#else
+        return GameInput.GetButtonDown(HarvestSeeds);
+#endif
+    }
+
+    internal static string FormatBinding()
+    {
+#if BELOWZERO
+        return InferiusConfig.Instance.EasySeedsHarvestKey.ToString();
+#else
+        return InputCompatibility.FormatButton(HarvestSeeds, false);
+#endif
     }
 }

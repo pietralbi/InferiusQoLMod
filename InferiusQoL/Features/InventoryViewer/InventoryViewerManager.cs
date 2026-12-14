@@ -1,5 +1,6 @@
 namespace InferiusQoL.Features.InventoryViewer;
 
+using InferiusQoL.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -84,17 +85,17 @@ public class InventoryViewerManager : MonoBehaviour
             id: 0xCAFE01,
             screenRect: _windowRect,
             func: DrawWindow,
-            text: $"Inventory Viewer  -  {_totalItems} items / {_totalContainers} containers");
+            text: L.Get("InferiusQoL.InventoryViewer.Title", _totalItems, _totalContainers));
     }
 
     private void DrawWindow(int id)
     {
         GUILayout.BeginHorizontal();
-        GUILayout.Label("Filter:", GUILayout.Width(50));
+        GUILayout.Label(L.Get("InferiusQoL.InventoryViewer.Filter"), GUILayout.Width(50));
         _filter = GUILayout.TextField(_filter ?? "", GUILayout.MinWidth(180));
-        if (GUILayout.Button("Clear", GUILayout.Width(60))) _filter = "";
-        if (GUILayout.Button("Refresh", GUILayout.Width(80))) RefreshScan();
-        if (GUILayout.Button("Close", GUILayout.Width(60)))
+        if (GUILayout.Button(L.Get("InferiusQoL.InventoryViewer.Clear"), GUILayout.Width(60))) _filter = "";
+        if (GUILayout.Button(L.Get("InferiusQoL.InventoryViewer.Refresh"), GUILayout.Width(80))) RefreshScan();
+        if (GUILayout.Button(L.Get("InferiusQoL.InventoryViewer.Close"), GUILayout.Width(60)))
         {
             _open = false;
             UWE.Utils.lockCursor = true;
@@ -108,9 +109,9 @@ public class InventoryViewerManager : MonoBehaviour
             : _rows.Where(r => r.DisplayName.IndexOf(_filter, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
 
         GUILayout.BeginHorizontal();
-        GUILayout.Label("Item", GUILayout.MinWidth(280));
-        GUILayout.Label("Count", GUILayout.Width(80));
-        GUILayout.Label("In", GUILayout.Width(80));
+        GUILayout.Label(L.Get("InferiusQoL.InventoryViewer.Item"), GUILayout.MinWidth(280));
+        GUILayout.Label(L.Get("InferiusQoL.InventoryViewer.Count"), GUILayout.Width(80));
+        GUILayout.Label(L.Get("InferiusQoL.InventoryViewer.Containers"), GUILayout.Width(80));
         GUILayout.EndHorizontal();
 
         _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.MinHeight(440));
@@ -123,7 +124,7 @@ public class InventoryViewerManager : MonoBehaviour
             GUILayout.EndHorizontal();
         }
         if (filtered.Count == 0)
-            GUILayout.Label("(no items match filter)");
+            GUILayout.Label(L.Get("InferiusQoL.InventoryViewer.NoMatches"));
         GUILayout.EndScrollView();
 
         GUI.DragWindow(new Rect(0, 0, 10000, 24));

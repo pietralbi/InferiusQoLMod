@@ -1,4 +1,5 @@
 #nullable disable
+using InferiusQoL.Localization;
 using System;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -69,13 +70,13 @@ internal static class SaveSlotMetadata
 	{
 		if (saveMenuIndex > 0)
 		{
-			return $"Slot {saveMenuIndex}";
+			return L.Get("InferiusQoL.Stacking.SaveSlot", saveMenuIndex);
 		}
 		if (!string.IsNullOrEmpty(saveSlotId))
 		{
 			return saveSlotId;
 		}
-		return "Unknown save";
+		return L.Get("InferiusQoL.Stacking.UnknownSave");
 	}
 
 	internal static string BuildSaveDisplayKey(string saveSlotId)

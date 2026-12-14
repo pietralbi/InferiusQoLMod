@@ -1,5 +1,6 @@
 namespace InferiusQoL.Features.LockerMover;
 
+using InferiusQoL.Localization;
 using System;
 using InferiusQoL.Config;
 using InferiusQoL.Logging;
@@ -45,7 +46,7 @@ public class LockerMoverManager : MonoBehaviour
 
             if (cfg.LockerMoverRequireEmptyHands && !HasEmptyHands(player))
             {
-                ShowToast("Locker Mover: put away the tool in your hand");
+                ShowToast(L.Get("InferiusQoL.LockerMover.EmptyHands"));
                 return;
             }
 
@@ -101,7 +102,10 @@ public class LockerMoverManager : MonoBehaviour
         tt == TechType.Locker
         || tt == TechType.SmallLocker
         || tt == TechType.SmallStorage
-        || tt == TechType.LuggageBag;
+#if SUBNAUTICA
+        || tt == TechType.LuggageBag
+#endif
+        ;
 
     private static TechType ResolveTechType(StorageContainer sc)
     {
@@ -149,7 +153,7 @@ public class LockerMoverManager : MonoBehaviour
             return;
         }
 
-        ShowToast($"Locker Mover: clipboard occupied ({LockerMoverClipboard.ItemCount} items, {LockerMoverClipboard.SourceTechType}). Empty it first.");
+        ShowToast(L.Get("InferiusQoL.LockerMover.ClipboardOccupied", LockerMoverClipboard.ItemCount, Language.main.Get(LockerMoverClipboard.SourceTechType)));
     }
 
     private static void DoGrab(HoverTarget target)
@@ -157,14 +161,14 @@ public class LockerMoverManager : MonoBehaviour
         var sc = target.Container;
         int count = LockerMoverClipboard.Grab(sc.container, target.TechType, sc.width, sc.height);
         if (count > 0)
-            ShowToast($"Locker Mover: {count} items moved to clipboard");
+            ShowToast(L.Get("InferiusQoL.LockerMover.Grabbed", count));
     }
 
     private static void DoPlace(HoverTarget target)
     {
         if (LockerMoverClipboard.SourceTechType != target.TechType)
         {
-            ShowToast($"Locker Mover: different locker type (clipboard: {LockerMoverClipboard.SourceTechType}, target: {target.TechType})");
+            ShowToast(L.Get("InferiusQoL.LockerMover.DifferentType", Language.main.Get(LockerMoverClipboard.SourceTechType), Language.main.Get(target.TechType)));
             return;
         }
 
@@ -174,9 +178,9 @@ public class LockerMoverManager : MonoBehaviour
         int placed = before - after;
 
         if (allPlaced)
-            ShowToast($"Locker Mover: {placed} items placed");
+            ShowToast(L.Get("InferiusQoL.LockerMover.Placed", placed));
         else
-            ShowToast($"Locker Mover: placed {placed}/{before}, {after} remaining (not enough room?)");
+            ShowToast(L.Get("InferiusQoL.LockerMover.PartiallyPlaced", placed, before, after));
     }
 
     private static void ShowToast(string msg)

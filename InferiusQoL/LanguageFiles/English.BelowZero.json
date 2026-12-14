@@ -1,0 +1,5 @@
+{
+  "StasisRifle": "Stasis rifle",
+  "Tooltip_StasisRifle": "Freezes physical objects in place. Hold the use button to charge a larger, longer-lasting stasis field.",
+  "Tooltip_InferiusMobileResourceScannerVehicleModule": "Resource tracking system for the Seatruck and Prawn Suit. Displays selected resources on the HUD."
+}

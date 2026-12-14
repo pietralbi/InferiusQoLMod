@@ -1,5 +1,6 @@
 namespace InferiusQoL.Features.TeleportBeacon;
 
+using InferiusQoL.Localization;
 using System.Collections.Generic;
 using System.Linq;
 using InferiusQoL.Config;
@@ -63,7 +64,7 @@ public class TeleportBeaconBehavior : MonoBehaviour, IHandTarget
     public string GetHoverText()
     {
         var name = Data.name;
-        return GetDestinations(this).Count > 0 ? $"Open {name}" : $"{name} (no other beacons)";
+        return GetDestinations(this).Count > 0 ? L.Get("InferiusQoL.Teleport.Open", name) : L.Get("InferiusQoL.Teleport.NoOtherBeacons", name);
     }
 
     public bool IsOnCooldown(out int secondsRemaining)
@@ -83,7 +84,7 @@ public class TeleportBeaconBehavior : MonoBehaviour, IHandTarget
 
         if (target == null || target == this || !target.IsUsable)
         {
-            failReason = "Invalid destination";
+            failReason = L.Get("InferiusQoL.Teleport.InvalidDestination");
             return false;
         }
 
@@ -103,7 +104,11 @@ public class TeleportBeaconBehavior : MonoBehaviour, IHandTarget
             player.SetPosition(destination, rotation);
 
             var targetSub = FindSubAt(destination) ?? target.GetComponentInParent<SubRoot>();
+#if BELOWZERO
+            player.SetCurrentSub(targetSub);
+#else
             player.SetCurrentSub(targetSub, true);
+#endif
             player.OnPlayerPositionCheat();
 
             if (player.rigidBody != null)
@@ -135,17 +140,17 @@ public class TeleportBeaconBehavior : MonoBehaviour, IHandTarget
 
         if (IsOnCooldown(out int cd))
         {
-            failReason = $"Cooldown {cd}s";
+            failReason = L.Get("InferiusQoL.Teleport.Cooldown", cd);
             return false;
         }
 
         if (target.IsOnCooldown(out int targetCd))
         {
-            failReason = $"Target cooldown {targetCd}s";
+            failReason = L.Get("InferiusQoL.Teleport.TargetCooldown", targetCd);
             return false;
         }
 
-        var freeMode = cfg.TeleportAlwaysFree || !GameModeUtils.RequiresPower();
+        var freeMode = cfg.TeleportAlwaysFree || !GameModeCompatibility.RequiresPower();
         var sourceRelay = GetComponentInParent<PowerRelay>();
         var targetRelay = target.GetComponentInParent<PowerRelay>();
         var distance = Vector3.Distance(transform.position, target.transform.position);
@@ -164,20 +169,20 @@ public class TeleportBeaconBehavior : MonoBehaviour, IHandTarget
 
         if (!HasMinimumPower(sourceRelay, cfg.TeleportMinBasePowerPercent))
         {
-            failReason = "Source base power too low";
+            failReason = L.Get("InferiusQoL.Teleport.SourcePowerLow");
             return false;
         }
 
         if (!HasMinimumPower(targetRelay, cfg.TeleportMinBasePowerPercent))
         {
-            failReason = "Target base power too low";
+            failReason = L.Get("InferiusQoL.Teleport.TargetPowerLow");
             return false;
         }
 
         quote = new TeleportQuote(distance, sourceCost, targetCost, sourceRelay, targetRelay, false);
         if (!HasPlannedEnergy(quote, out var missingEnergy))
         {
-            failReason = $"Need {missingEnergy:0} more energy";
+            failReason = L.Get("InferiusQoL.Teleport.EnergyNeeded", missingEnergy);
             return false;
         }
 
@@ -261,14 +266,14 @@ public class TeleportBeaconBehavior : MonoBehaviour, IHandTarget
         if (amount <= EnergyEpsilon) return true;
         if (relay == null)
         {
-            failReason = "Beacon is not connected to power";
+            failReason = L.Get("InferiusQoL.Teleport.NotPowered");
             return false;
         }
 
         relay.ConsumeEnergy(amount, out var consumed);
         if (consumed + EnergyEpsilon >= amount) return true;
 
-        failReason = $"Need {amount - consumed:0} more energy";
+        failReason = L.Get("InferiusQoL.Teleport.EnergyNeeded", amount - consumed);
         return false;
     }
 
@@ -279,13 +284,13 @@ public class TeleportBeaconBehavior : MonoBehaviour, IHandTarget
         var horizontal = new Vector2(direction.x, direction.z);
         var bearing = GetCompassDirection(horizontal);
         var vertical = Mathf.RoundToInt(Mathf.Abs(direction.y));
-        var height = vertical > 0 ? $" ({vertical}m {(direction.y > 0f ? "up" : "down")})" : "";
+        var height = vertical > 0 ? L.Get("InferiusQoL.Teleport.Height", vertical, direction.y > 0f ? L.Get("InferiusQoL.Teleport.Up") : L.Get("InferiusQoL.Teleport.Down")) : "";
         return $"{distance}m {bearing}{height}";
     }
 
     private static string GetCompassDirection(Vector2 direction)
     {
-        if (direction.sqrMagnitude <= 0.01f) return "nearby";
+        if (direction.sqrMagnitude <= 0.01f) return L.Get("InferiusQoL.Teleport.Nearby");
 
         var angle = Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg;
         if (angle < 0f) angle += 360f;
@@ -298,7 +303,7 @@ public class TeleportBeaconBehavior : MonoBehaviour, IHandTarget
             "W", "WNW", "NW", "NNW",
         };
         var index = Mathf.RoundToInt(angle / 22.5f) % directions.Length;
-        return directions[index];
+        return L.Get("InferiusQoL.Teleport.Compass." + directions[index]);
     }
 
     public readonly struct TeleportQuote

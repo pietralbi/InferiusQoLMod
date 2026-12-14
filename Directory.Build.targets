@@ -1,0 +1,22 @@
+<Project>
+  <Target Name="ValidateGameBuildInputs" BeforeTargets="ResolveAssemblyReferences">
+    <Error
+      Condition="'$(Configuration)' != 'Subnautica' And '$(Configuration)' != 'BelowZero'"
+      Text="Unsupported configuration '$(Configuration)'. Use Subnautica or BelowZero." />
+    <Error
+      Condition="!Exists('$(AssemblyCSharpPath)')"
+      Text="Missing $(Configuration) Assembly-CSharp at '$(AssemblyCSharpPath)'. Set GameDir or AssemblyCSharpPath to the matching game installation." />
+    <Error
+      Condition="!Exists('$(GameManagedDir)\Assembly-CSharp-firstpass.dll')"
+      Text="Missing $(Configuration) managed assemblies under '$(GameManagedDir)'. Set GameDir to the matching game installation." />
+    <Error
+      Condition="!Exists('$(BepInExCoreDir)\BepInEx.dll')"
+      Text="BepInEx is not installed for $(Configuration). Install the matching BepInEx pack, or set BepInExCoreDir to matching compile-time references." />
+    <Error
+      Condition="!Exists('$(BepInExCoreDir)\0Harmony.dll')"
+      Text="Harmony is missing from '$(BepInExCoreDir)'. Install the matching BepInEx pack, or set BepInExCoreDir to matching compile-time references." />
+    <Error
+      Condition="!Exists('$(NautilusPath)')"
+      Text="Nautilus is not installed for $(Configuration). Install the matching Nautilus release, or set NautilusPath to its compile-time assembly." />
+  </Target>
+</Project>

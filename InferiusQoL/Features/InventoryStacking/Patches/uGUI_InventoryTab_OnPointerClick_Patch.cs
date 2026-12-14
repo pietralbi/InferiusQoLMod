@@ -77,6 +77,14 @@ internal static class uGUI_InventoryTab_OnPointerClick_Patch
 		bool splitPromptHeld = IsConfiguredKeyHeld(StackConfig.SplitPromptKey);
 		bool moveHalfHeld = IsConfiguredKeyHeld(StackConfig.MoveHalfKey);
 		bool mergeAllHeld = IsConfiguredKeyHeld(StackConfig.MergeAllKey);
+		// A failed stack gesture must not become an eat/use action (including
+		// single items and consumables that are currently excluded from stacking).
+		bool allowVanillaClick = true;
+		if (splitPromptHeld || moveHalfHeld || mergeAllHeld)
+		{
+			ItemAction action = Inventory.main.GetItemAction(item, button);
+			allowVanillaClick = action != ItemAction.Eat && action != ItemAction.Use;
+		}
 		if (button == 0 && mergeAllHeld && !splitPromptHeld && !moveHalfHeld)
 		{
 			if (StackConsolidation.TryMergeAllLike(item))
@@ -87,7 +95,7 @@ internal static class uGUI_InventoryTab_OnPointerClick_Patch
 			{
 				return false;
 			}
-			return true;
+			return allowVanillaClick;
 		}
 		IItemsContainer oppositeContainer = Inventory.main.GetOppositeContainer(item);
 		if (button == 0 && (Object)(object)item.item != (Object)null && Stack.CountOf(item.item) > 1 && PartialTransferOne.IsSingleUnitInsertTarget(oppositeContainer) && !ReactorFeedHelper.IsReactorContainer(oppositeContainer))
@@ -96,7 +104,7 @@ internal static class uGUI_InventoryTab_OnPointerClick_Patch
 			{
 				return false;
 			}
-			return true;
+			return allowVanillaClick;
 		}
 		if ((button == 0 || button == 1) && (Object)(object)item.item != (Object)null && Stack.CountOf(item.item) > 1 && ReactorFeedHelper.IsReactorContainer(oppositeContainer))
 		{
@@ -104,7 +112,7 @@ internal static class uGUI_InventoryTab_OnPointerClick_Patch
 			{
 				return false;
 			}
-			return true;
+			return allowVanillaClick;
 		}
 		bool flag = splitPromptHeld;
 		if (button == 0 && flag)
@@ -114,7 +122,7 @@ internal static class uGUI_InventoryTab_OnPointerClick_Patch
 				StackSplitPrompt.TryOpen(item);
 				return false;
 			}
-			return true;
+			return allowVanillaClick;
 		}
 		bool flag2 = moveHalfHeld;
 		if (button == 0 && flag2 && ((int)Inventory.main.GetAllItemActions(item) & 0x20) != 0)
@@ -127,11 +135,11 @@ internal static class uGUI_InventoryTab_OnPointerClick_Patch
 		}
 		if (button != 1)
 		{
-			return true;
+			return allowVanillaClick;
 		}
 		if (((int)Inventory.main.GetAllItemActions(item) & 0x20) == 0)
 		{
-			return true;
+			return allowVanillaClick;
 		}
 		if (Stack.CountOf(item.item) <= 1)
 		{
@@ -140,7 +148,7 @@ internal static class uGUI_InventoryTab_OnPointerClick_Patch
 				Inventory.main.ExecuteItemAction((ItemAction)32, item);
 				return false;
 			}
-			return true;
+			return allowVanillaClick;
 		}
 		PartialTransferOne.TryStart(item);
 		return false;

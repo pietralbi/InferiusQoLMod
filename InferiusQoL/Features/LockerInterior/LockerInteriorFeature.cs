@@ -4,7 +4,9 @@ using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using InferiusQoL.Config;
+#if SUBNAUTICA
 using InferiusQoL.Features.InventoryStacking;
+#endif
 using InferiusQoL.Logging;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -315,7 +317,11 @@ public sealed class LockerInteriorController : MonoBehaviour
 
             var techType = pickupable.GetTechType();
             var prefabId = source.GetComponent<PrefabIdentifier>()?.ClassId ?? "";
+#if SUBNAUTICA
             int count = InventoryStackingFeature.IsEnabled ? Stack.CountOf(pickupable) : 1;
+#else
+            int count = 1;
+#endif
             _items.Add(new StoredItemView(techType, prefabId, Mathf.Max(1, count), source));
         }
 

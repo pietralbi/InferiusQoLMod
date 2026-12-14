@@ -56,7 +56,7 @@ public static class AutoCraftMain
     public static bool IsCraftRecipeFulfilledAdvanced(TechType techType)
     {
         if (Inventory.main == null) return false;
-        if (!GameModeUtils.RequiresIngredients()) return true;
+        if (!GameModeCompatibility.RequiresIngredients()) return true;
         var consumable = new Dictionary<TechType, int>();
         var crafted = new Dictionary<TechType, int>();
         return _IsCraftRecipeFulfilledAdvanced(techType, techType, consumable, crafted);
@@ -69,11 +69,23 @@ public static class AutoCraftMain
         Dictionary<TechType, int> crafted,
         int depth = 0)
     {
-        if (depth >= 5) return false;
+        // Every recipe we produce needs its blueprint, including intermediates.
+        // Owned ingredients bypass recursion and can still be consumed while locked.
+        if (depth >= 5 || !CrafterLogic.IsCraftRecipeUnlocked(techType)) return false;
         var ingredients = TechData.GetIngredients(techType);
         if (ingredients == null || ingredients.Count <= 0) return false;
         crafted.Inc(techType);
 
+        return TryPlanIngredients(parent, ingredients, consumable, crafted, depth);
+    }
+
+    private static bool TryPlanIngredients(
+        TechType parent,
+        IList<Ingredient> ingredients,
+        Dictionary<TechType, int> consumable,
+        Dictionary<TechType, int> crafted,
+        int depth)
+    {
         foreach (var ing in ingredients)
         {
             var ingTT = ing.techType;
@@ -122,14 +134,13 @@ public static class AutoCraftMain
 
     private static bool IsEquipmentTypeAutoCraftBlocked(EquipmentType t)
     {
-        // Same blocks as EasyCraft: BatteryCharger, Hand, Head, Chip, Tank,
-        // Fins, PowerCellCharger, Body, Gloves, etc.
-        return t == EquipmentType.BatteryCharger
-            || t == EquipmentType.Hand
+        // Batteries and power cells are charger-compatible equipment, but also
+        // ordinary recipe ingredients (scanner, flashlight, vehicles). Allow
+        // them to be crafted recursively; only wearable/usable gear is blocked.
+        return t == EquipmentType.Hand
             || t == EquipmentType.Head
             || t == EquipmentType.Chip
             || t == EquipmentType.Tank
-            || t == EquipmentType.PowerCellCharger
             || t == EquipmentType.Body
             || t == EquipmentType.Gloves;
     }
@@ -146,6 +157,7 @@ public static class AutoCraftMain
         if (crafter == null) return;
 
         var powerRelay = crafter.GetPowerRelay();
+        bool requiresPower = CrafterRequiresPower(crafter);
         float animDelay = crafter.spawnAnimationDelay;
         float animDuration = crafter.spawnAnimationDuration;
         var crafterLogic = crafter.logic;
@@ -156,7 +168,7 @@ public static class AutoCraftMain
         var consumable = new Dictionary<TechType, int>();
         var crafted = new Dictionary<TechType, int>();
 
-        if (GameModeUtils.RequiresIngredients())
+        if (GameModeCompatibility.RequiresIngredients())
         {
             int actualBatch = 0;
             for (int i = 0; i < desiredBatch; i++)
@@ -208,7 +220,7 @@ public static class AutoCraftMain
         if (AutoCraftSettings.AutoCraft && crafted.Count > 1)
         {
             ClosestFabricators.Add(crafter);
-            if (!ConsumeEnergyInternal(crafted, speedMult)) return;
+            if (requiresPower && !ConsumeEnergyInternal(crafted, speedMult)) return;
         }
         else
         {
@@ -217,15 +229,16 @@ public static class AutoCraftMain
             if (cost <= 0) cost = DefaultRecipeEnergyCost;
             // Single recipe: energy = base * batch * speedMult
             float totalCost = cost * desiredBatch * speedMult;
-            if (!CrafterLogic.ConsumeEnergy(powerRelay, totalCost))
+            if (requiresPower && !CrafterLogic.ConsumeEnergy(powerRelay, totalCost))
             {
                 if (!ShowMessage(Language.main.Get("NoPower")))
                     return;
                 QoLLog.Debug(Category.AutoCraft, $"Not enough energy {totalCost}");
                 return;
             }
-            QoLLog.Debug(Category.AutoCraft,
-                $"Consume energy {totalCost} (batch x{desiredBatch}, speed x{speedMult:0.0})");
+            if (requiresPower)
+                QoLLog.Debug(Category.AutoCraft,
+                    $"Consume energy {totalCost} (batch x{desiredBatch}, speed x{speedMult:0.0})");
         }
 
         ConsumeIngredients(consumable);
@@ -245,6 +258,18 @@ public static class AutoCraftMain
 
         crafter.state = true;
         crafter.OnCraftingBegin(techType, duration);
+    }
+
+    private static bool CrafterRequiresPower(GhostCrafter crafter)
+    {
+        if (!GameModeCompatibility.RequiresPower()) return false;
+#if BELOWZERO
+        // BZ's initial drop-pod fabricator deliberately has needsPower=false and
+        // no PowerRelay. Preserve vanilla GhostCrafter.Craft behavior for it.
+        return crafter.needsPower;
+#else
+        return true;
+#endif
     }
 
     internal static void RegisterLinkedBatchMultiplier(CrafterLogic logic, TechType techType, int batch)
@@ -308,6 +333,7 @@ public static class AutoCraftMain
         var spawn = crafter.constructor?.GetItemSpawnPoint(techType);
         if (spawn == null) return;
 
+#if SUBNAUTICA
         if (techType == TechType.Cyclops)
         {
             var res = (bool?)returnValidPos?.Invoke(crafter, new object[] { spawn.position });
@@ -317,19 +343,23 @@ public static class AutoCraftMain
                 return;
             }
         }
+#endif
 
         duration = 10f;
         int diff = (int)techType - 2000;
         if (diff > 1)
         {
+#if SUBNAUTICA
             if (techType == TechType.Cyclops) duration = 20f;
-            else if ((int)techType == 5900) duration = 25f;
+            else
+#endif
+            if ((int)techType == 5900) duration = 25f;
         }
 
         var consumable = new Dictionary<TechType, int>();
         var selfCrafted = new Dictionary<TechType, int>();
 
-        if (GameModeUtils.RequiresIngredients())
+        if (GameModeCompatibility.RequiresIngredients())
         {
             if (!_IsCraftRecipeFulfilledAdvanced(techType, techType, consumable, selfCrafted))
             {
@@ -349,7 +379,7 @@ public static class AutoCraftMain
 
         if (AutoCraftSettings.AutoCraft && selfCrafted.Values.Sum() > 0)
         {
-            if (AutoCraftSettings.UseStorage != NeighboringStorage.Range100 && GameModeUtils.RequiresPower())
+            if (AutoCraftSettings.UseStorage != NeighboringStorage.Range100 && GameModeCompatibility.RequiresPower())
             {
                 if (!ShowMessage(Language.main.Get("NoPower"))) return;
                 QoLLog.Debug(Category.AutoCraft, "Not enough energy");
@@ -395,7 +425,7 @@ public static class AutoCraftMain
         if (afterId != beforeId)
         {
             TechType need = resourceMap[afterId - 1];
-            if (GameModeUtils.RequiresIngredients())
+            if (GameModeCompatibility.RequiresIngredients())
             {
                 if (ClosestItemContainers.GetPickupCount(need) > 0)
                 {
@@ -446,7 +476,7 @@ public static class AutoCraftMain
 
     private static void ConsumeIngredients(Dictionary<TechType, int> consumable)
     {
-        if (!GameModeUtils.RequiresIngredients()) return;
+        if (!GameModeCompatibility.RequiresIngredients()) return;
         foreach (var kvp in consumable)
         {
             if (kvp.Value > 0)
@@ -467,7 +497,7 @@ public static class AutoCraftMain
 
     private static bool ConsumeEnergyInternal(Dictionary<TechType, int> crafted, float speedMult = 1f)
     {
-        if (!GameModeUtils.RequiresPower() || crafted.Count == 0) return true;
+        if (!GameModeCompatibility.RequiresPower() || crafted.Count == 0) return true;
 
         // Speed multiplier scales energy. Use a larger crafted dictionary
         // (multiplied) so HasEnergy + ConsumeEnergy account for the higher cost.
@@ -499,7 +529,12 @@ public static class AutoCraftMain
             var ing = ingredients[i];
             int pickupCount = ClosestItemContainers.GetPickupCount(ing.techType);
             int need = ing.amount;
-            bool satisfied = pickupCount >= need || !GameModeUtils.RequiresIngredients();
+            // Evaluate this ingredient independently using the same planner as
+            // crafting. A missing copper ingredient must not make craftable
+            // lubricant look unavailable, and no items are consumed by planning.
+            bool satisfied = pickupCount >= need || !GameModeCompatibility.RequiresIngredients()
+                || TryPlanIngredients(TechType.None, new[] { ing },
+                    new Dictionary<TechType, int>(), new Dictionary<TechType, int>(), 0);
             var sprite = SpriteManager.Get(ing.techType);
             sb.Append(satisfied ? "<color=#94DE00FF>" : "<color=#DF4026FF>");
             var name = TechTypeExtensions.GetOrFallback(Language.main, TooltipFactory.techTypeIngredientStrings.Get(ing.techType), ing.techType);

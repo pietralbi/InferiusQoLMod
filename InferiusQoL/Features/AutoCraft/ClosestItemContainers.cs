@@ -49,9 +49,16 @@ public static class ClosestItemContainers
 
         if (useStorage == NeighboringStorage.Inside && Player.main != null && Player.main.IsInside())
         {
+#if SUBNAUTICA
             if (Player.main.currentEscapePod != null)
                 storages = Player.main.currentEscapePod.GetComponentsInChildren<StorageContainer>();
-            else if (Player.main.IsInSub() && Player.main.currentSub != null)
+            else
+#elif BELOWZERO
+            if (Player.main.currentInterior != null)
+                storages = Player.main.currentInterior.GetGameObject().GetComponentsInChildren<StorageContainer>();
+            else
+#endif
+            if (Player.main.IsInSub() && Player.main.currentSub != null)
                 storages = Player.main.currentSub.GetComponentsInChildren<StorageContainer>();
         }
         else if (useStorage == NeighboringStorage.Range100)
@@ -60,12 +67,14 @@ public static class ClosestItemContainers
             var rangeM = AutoCraftSettings.RangeMeters;
             var rangeSq = AutoCraftSettings.RangeMetersSquared;
 
+#if SUBNAUTICA
             if (EscapePod.main != null)
             {
                 var diff = originPos - EscapePod.main.transform.position;
                 if (diff.sqrMagnitude < rangeSq)
                     storages = EscapePod.main.GetComponentsInChildren<StorageContainer>();
             }
+#endif
             foreach (var vehicle in Object.FindObjectsOfType<Vehicle>())
             {
                 if (vehicle == null) continue;
@@ -78,20 +87,28 @@ public static class ClosestItemContainers
                 if (subRoot.GetDistanceTo(originPos) < rangeM)
                     storages = storages.Concat(subRoot.GetComponentsInChildren<StorageContainer>()).ToArray();
             }
-            foreach (var smallStorage in Object.FindObjectsOfType<SmallStorage>())
+            // Drop-pod storage and freestanding lockers need not belong to a
+            // Vehicle/SubRoot. Discover them by their actual storage position
+            // in both games, then apply the same eligibility filters below.
+            foreach (var storage in Object.FindObjectsOfType<StorageContainer>())
             {
-                if (smallStorage == null) continue;
-                var comp = smallStorage.GetComponent<StorageContainer>();
-                if (comp == null || comp.container?.containerType != 0) continue;
-                var diff = originPos - smallStorage.transform.position;
+                if (storage == null) continue;
+                var diff = originPos - storage.transform.position;
                 if (diff.sqrMagnitude < rangeSq)
-                    result.Add(comp.container);
+                    storages = storages.Concat(new[] { storage }).ToArray();
             }
         }
 
         foreach (var sc in storages)
         {
             if (sc?.container == null) continue;
+            // Docking reparents vehicles beneath the base/Cyclops, so a child
+            // scan also finds vehicle storage in both games.
+            // Apply ownership filtering to every discovery path (including range).
+            if (sc.GetComponentInParent<Vehicle>() != null) continue;
+#if BELOWZERO
+            if (sc.GetComponentInParent<SeaTruckSegment>() != null) continue;
+#endif
             if (sc.container.containerType != 0) continue;
             if (sc.storageLabel != null && sc.storageLabel.StartsWith("Aquarium")) continue;
 

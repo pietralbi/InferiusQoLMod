@@ -20,6 +20,10 @@
 			<Link>Assets\ScrollableInventory.bundle</Link>
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</Content>
+		<Content Include="..\Assets\StasisRifleAnimations.bundle;..\Assets\StasisRifleIllum.png" Condition="'$(Configuration)' == 'BelowZero'">
+			<Link>Assets\%(Filename)%(Extension)</Link>
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
 		<Content Include="..\Assets\*.ogg">
 			<Link>Assets\%(Filename)%(Extension)</Link>
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -30,11 +34,32 @@
 		</Content>
 	</ItemGroup>
 
-	<Target Name="DeployToGamePlugins" AfterTargets="Build" Condition="'$(DeployToGame)' == 'true' And '$(Configuration)' == 'Subnautica' And Exists('$(BepInExDir)\plugins')">
+	<!-- These implementations clone SN1 items or depend on SN1-only inventory/UI
+	     shapes. Keep them out of the BZ assembly until each has a native port. -->
+	<ItemGroup Condition="'$(Configuration)' == 'BelowZero'">
+		<Compile Remove="Features\ExosuitSonar\**\*.cs" />
+		<Compile Remove="Features\SeamothTurbo\**\*.cs" />
+		<Compile Remove="Features\ExosuitSpeed\ExosuitSpeedItems.cs" />
+		<Compile Remove="Features\ExosuitSpeed\ExosuitSpeedPatch.cs" />
+	</ItemGroup>
+
+	<Target Name="DeployToGamePlugins" AfterTargets="Build" Condition="'$(DeployToGame)' == 'true' And ('$(Configuration)' == 'Subnautica' Or '$(Configuration)' == 'BelowZero')">
+		<!-- Validate the actual destination as well as compile-time references:
+		     BepInExDir can be overridden independently of GameDir. -->
+		<Error Condition="'$(Configuration)' == 'Subnautica' And (!Exists('$(BepInExDir)\..\Subnautica.exe') Or !Exists('$(BepInExDir)\..\Subnautica_Data\Managed\Assembly-CSharp.dll'))"
+		       Text="Refusing Subnautica deploy to '$(BepInExDir)': destination is not a Subnautica installation." />
+		<Error Condition="'$(Configuration)' == 'BelowZero' And (!Exists('$(BepInExDir)\..\SubnauticaZero.exe') Or !Exists('$(BepInExDir)\..\SubnauticaZero_Data\Managed\Assembly-CSharp.dll'))"
+		       Text="Refusing BelowZero deploy to '$(BepInExDir)': destination is not a Below Zero installation." />
+		<Error Condition="!Exists('$(BepInExDir)\core\BepInEx.dll')"
+		       Text="Cannot deploy InferiusQoL to $(Configuration): the matching BepInEx pack is not installed under '$(BepInExDir)'." />
+		<Error Condition="!Exists('$(BepInExDir)\plugins\Nautilus\Nautilus.dll')"
+		       Text="Cannot deploy InferiusQoL to $(Configuration): Nautilus is not installed under '$(BepInExDir)\plugins\Nautilus'." />
 		<ItemGroup>
 			<_LangFiles Include="$(TargetDir)LanguageFiles\**\*.json" />
 			<_IconFiles Include="$(TargetDir)Assets\Icons\*.png" />
 			<_AssetBundleFiles Include="$(TargetDir)Assets\ScrollableInventory.bundle" />
+			<_AssetBundleFiles Include="$(TargetDir)Assets\StasisRifleAnimations.bundle" Condition="'$(Configuration)' == 'BelowZero'" />
+			<_StasisTextureFiles Include="$(TargetDir)Assets\StasisRifleIllum.png" Condition="'$(Configuration)' == 'BelowZero'" />
 			<_AudioFiles Include="$(TargetDir)Assets\*.ogg" />
 			<_TeleportTextureFiles Include="$(TargetDir)Assets\Teleport_*.png" />
 		</ItemGroup>
@@ -47,6 +72,7 @@
 		<Copy SourceFiles="@(_LangFiles)" DestinationFolder="$(BepInExDir)\plugins\InferiusQoL\LanguageFiles\" SkipUnchangedFiles="false" />
 		<Copy SourceFiles="@(_IconFiles)" DestinationFolder="$(BepInExDir)\plugins\InferiusQoL\Assets\Icons\" SkipUnchangedFiles="false" />
 		<Copy SourceFiles="@(_AssetBundleFiles)" DestinationFolder="$(BepInExDir)\plugins\InferiusQoL\Assets\" SkipUnchangedFiles="false" />
+		<Copy SourceFiles="@(_StasisTextureFiles)" DestinationFolder="$(BepInExDir)\plugins\InferiusQoL\Assets\" SkipUnchangedFiles="false" />
 		<Copy SourceFiles="@(_AudioFiles)" DestinationFolder="$(BepInExDir)\plugins\InferiusQoL\Assets\" SkipUnchangedFiles="false" />
 		<Copy SourceFiles="@(_TeleportTextureFiles)" DestinationFolder="$(BepInExDir)\plugins\InferiusQoL\Assets\" SkipUnchangedFiles="false" />
 		<Message Text="InferiusQoL deployed to $(BepInExDir)\plugins\InferiusQoL\" Importance="high" />

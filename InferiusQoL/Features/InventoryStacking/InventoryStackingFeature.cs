@@ -12,7 +12,8 @@ using HostPlugin = global::InferiusQoL.Plugin;
 internal static class InventoryStackingFeature
 {
     internal static bool IsEnabled =>
-        InferiusConfig.Instance.InventoryStackingEnabled
+        GameCompatibility.IsFeatureSupported(GameFeature.InventoryStacking)
+        && InferiusConfig.Instance.InventoryStackingEnabled
         && !HostPlugin.HasInventoryStacking;
 
     internal static ManualLogSource Log => HostPlugin.Logger;

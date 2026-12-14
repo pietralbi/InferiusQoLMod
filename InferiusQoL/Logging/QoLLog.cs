@@ -23,7 +23,8 @@ public enum Category
     EasySeeds,
     Exosuit,
     BaseGlass,
-    Coral
+    Coral,
+    Seatruck
 }
 
 public enum Verbosity

@@ -1,4 +1,5 @@
 #nullable disable
+using InferiusQoL.Localization;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -32,7 +33,7 @@ internal static class StackBackupRing
 		{
 			if (string.IsNullOrEmpty(SaveSlotId))
 			{
-				return "Unknown save";
+				return L.Get("InferiusQoL.Stacking.UnknownSave");
 			}
 			int saveMenuIndex = SaveSlotMetadata.TryResolveMenuIndex(SaveSlotId, SaveMenuIndex);
 			return NamedSavesCompat.FormatSaveLabel(SaveSlotId, saveMenuIndex, SaveDisplayKey);

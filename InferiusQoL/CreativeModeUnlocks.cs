@@ -6,7 +6,7 @@ using Nautilus.Handlers;
 
 internal static class CreativeModeUnlocks
 {
-    public static bool IsCreativeLike => !GameModeUtils.RequiresIngredients();
+    public static bool IsCreativeLike => !GameModeCompatibility.RequiresIngredients();
 
     public static void UnlockOnStart(Category category, string label, params TechType[] techTypes)
     {

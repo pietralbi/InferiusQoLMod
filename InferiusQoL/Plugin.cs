@@ -11,7 +11,9 @@ using InferiusQoL.Features.BaseGlassHull;
 using InferiusQoL.Features.Backpacks;
 using InferiusQoL.Features.Batteries;
 using InferiusQoL.Features.ExosuitSpeed;
+#if SUBNAUTICA
 using InferiusQoL.Features.ExosuitSonar;
+#endif
 using InferiusQoL.Features.EasySeeds;
 using InferiusQoL.Features.Flares;
 using InferiusQoL.Features.InventoryStacking;
@@ -19,7 +21,9 @@ using InferiusQoL.Features.InventoryViewer;
 using InferiusQoL.Features.LockerMover;
 using InferiusQoL.Features.MobileResourceScanner;
 using InferiusQoL.Features.ScannerRoom;
+#if SUBNAUTICA
 using InferiusQoL.Features.SeamothTurbo;
+#endif
 using InferiusQoL.Features.TankWelder;
 using InferiusQoL.Features.TeleportBeacon;
 using InferiusQoL.Localization;
@@ -28,6 +32,10 @@ using InferiusQoL.Logging;
 [BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
 [BepInDependency(Nautilus.PluginInfo.PLUGIN_GUID, Nautilus.PluginInfo.PLUGIN_VERSION)]
 [BepInIncompatibility("com.ahk1221.smlhelper")]
+#if BELOWZERO
+[BepInDependency(InferiusQoL.Features.SeatruckCharging.SeatruckChargingModules.SolarPluginId, BepInDependency.DependencyFlags.SoftDependency)]
+[BepInDependency(InferiusQoL.Features.SeatruckCharging.SeatruckChargingModules.ThermalPluginId, BepInDependency.DependencyFlags.SoftDependency)]
+#endif
 #if SUBNAUTICA
 [BepInProcess("Subnautica.exe")]
 #elif BELOWZERO
@@ -62,6 +70,7 @@ public class Plugin : BaseUnityPlugin
 
         QoLLog.Initialize(Logger, cfg.Verbosity);
         QoLLog.Info(Category.Core, $"Loading {MyPluginInfo.PLUGIN_NAME} v{MyPluginInfo.PLUGIN_VERSION}");
+        GameCompatibility.LogTargetAndGuards(cfg);
         QoLLog.Info(Category.Config, "Config loaded");
 
         L.LoadAll();
@@ -71,8 +80,10 @@ public class Plugin : BaseUnityPlugin
         EasySeedsInput.Register();
         MobileResourceScannerInput.Register();
 
+#if SUBNAUTICA
         if (cfg.ScannerRoomDrillableScanEnabled)
             DrillableScanFeature.EnsureTimeCapsuleWorldEntity();
+#endif
 
         ConsoleCommands.Register();
         QoLLog.Info(Category.Core, "Console commands registered");
@@ -86,17 +97,25 @@ public class Plugin : BaseUnityPlugin
         QoLLog.Info(Category.Core, $"Eager radial menu detection: {(HasRadialMenu ? rmEarlyInfo : "not found, will flatten Workbench tabs")}");
 
         // Register custom TechTypes in Awake, before the game creates the craft tree.
+#if BELOWZERO
+        InferiusQoL.Features.SeatruckCharging.SeatruckChargingModules.Register();
+        InferiusQoL.Features.StasisRifle.StasisRifleFeature.Register();
+#endif
+#if SUBNAUTICA
         if (cfg.SeamothTurboEnabled)
             SeamothTurboItems.Register();
 
         if (cfg.ExosuitSpeedEnabled)
             ExosuitSpeedItems.Register();
+#endif
 
         if (cfg.ExosuitJumpJetEnabled)
             ExosuitJumpJetModule.Register();
 
+#if SUBNAUTICA
         if (cfg.ExosuitSonarEnabled)
             ExosuitSonarModule.Register();
+#endif
 
         if (cfg.BackpacksEnabled && !HasBagEquipment)
         {
@@ -144,6 +163,9 @@ public class Plugin : BaseUnityPlugin
             InventoryViewerFeature.Init();
         }
 
+        // PrefabInfo.WithTechType registers English fallbacks. Restore the
+        // language-file names and tooltips, including game-specific overrides.
+        L.ApplyAll();
         QoLLog.Info(Category.Core, "Awake completed (external mod detection will run in Start())");
     }
 
@@ -157,6 +179,8 @@ public class Plugin : BaseUnityPlugin
         // Start() runs after every other plugin's Awake(), so Chainloader.PluginInfos
         // is complete. Detection in Awake is incomplete because some plugins load later.
         DetectExternalMods();
+        InferiusQoL.Features.AquariumBreeding.AquariumBreedingFeature.Init();
+        DynamicScannerBlipsFeature.Init();
         FlareLifetimeFeature.Init();
         InventoryStackingFeature.Init();
 
@@ -169,6 +193,8 @@ public class Plugin : BaseUnityPlugin
         foreach (var type in typeof(Plugin).Assembly.GetTypes())
         {
             if (!type.IsClass) continue;
+            if (!GameCompatibility.ShouldPatch(type))
+                continue;
             if (!InventoryStackingFeature.IsEnabled
                 && type.FullName?.StartsWith("InferiusQoL.Features.InventoryStacking.", System.StringComparison.Ordinal) == true)
                 continue;

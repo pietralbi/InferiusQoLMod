@@ -21,10 +21,12 @@ internal static class LifepodStorageScope
 				return true;
 			}
 		}
+#if SUBNAUTICA
 		if ((Object)(object)PlayerTimeCapsule.main != (Object)null && container == PlayerTimeCapsule.main.container)
 		{
 			return true;
 		}
+#endif
 		return false;
 	}
 }

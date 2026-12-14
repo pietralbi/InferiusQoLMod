@@ -23,6 +23,14 @@ public enum BackpackTier
 /// </summary>
 public static class BackpackItems
 {
+#if BELOWZERO
+    private const TechType TemplateTechType = TechType.Titanium;
+    private const TechType SmallIconFallback = TechType.SmallLocker;
+#else
+    private const TechType TemplateTechType = TechType.LuggageBag;
+    private const TechType SmallIconFallback = TechType.LuggageBag;
+#endif
+
     public static TechType Small { get; private set; } = TechType.None;
     public static TechType Medium { get; private set; } = TechType.None;
     public static TechType Large { get; private set; } = TechType.None;
@@ -37,8 +45,8 @@ public static class BackpackItems
         Small = RegisterTier(
             classId: "InferiusBackpackSmall",
             displayName: "Small Backpack",
-            description: "A compact backpack that expands your inventory by a few extra rows.",
-            iconReference: TechType.LuggageBag,
+            description: "Compact storage pack. Expands personal carrying capacity.",
+            iconReference: SmallIconFallback,
             unlockAfter: TechType.None, // default unlocked
             recipe: new RecipeData
             {
@@ -56,7 +64,7 @@ public static class BackpackItems
         Medium = RegisterTier(
             classId: "InferiusBackpackMedium",
             displayName: "Medium Backpack",
-            description: "Upgraded backpack with more inventory slots. Consumes a Small Backpack during crafting.",
+            description: "Reinforced storage pack with expanded carrying capacity.",
             iconReference: TechType.SmallStorage,
             unlockAfter: Small,
             recipe: new RecipeData
@@ -66,7 +74,12 @@ public static class BackpackItems
                 {
                     new Ingredient(Small, 1),
                     new Ingredient(TechType.Titanium, 1),
+#if BELOWZERO
+                    new Ingredient(TechType.WiringKit, 1),
+                    new Ingredient(TechType.Diamond, 1),
+#else
                     new Ingredient(TechType.AdvancedWiringKit, 1),
+#endif
                     new Ingredient(TechType.Lithium, 1),
                 }
             },
@@ -76,7 +89,7 @@ public static class BackpackItems
         Large = RegisterTier(
             classId: "InferiusBackpackLarge",
             displayName: "Large Backpack",
-            description: "Advanced backpack with the most inventory slots. Consumes a Medium Backpack during crafting.",
+            description: "High-capacity storage pack with a lightweight composite frame.",
             iconReference: TechType.VehicleStorageModule,
             unlockAfter: Medium,
             recipe: new RecipeData
@@ -85,7 +98,7 @@ public static class BackpackItems
                 Ingredients = new List<Ingredient>
                 {
                     new Ingredient(Medium, 1),
-                    new Ingredient(TechType.Kyanite, 1),
+                    new Ingredient(TechType.AramidFibers, 1),
                     new Ingredient(TechType.Polyaniline, 1),
                     new Ingredient(TechType.EnameledGlass, 1),
                 }
@@ -121,7 +134,7 @@ public static class BackpackItems
             CraftTree.Type.Workbench,
             "BackpackMenu",
             label,
-            SpriteManager.Get(TechType.LuggageBag));
+            SpriteManager.Get(SmallIconFallback));
     }
 
     private static TechType RegisterTier(
@@ -149,7 +162,7 @@ public static class BackpackItems
         info.WithSizeInInventory(new Vector2int(2, 2));
 
         var prefab = new CustomPrefab(info);
-        prefab.SetGameObject(new CloneTemplate(info, TechType.LuggageBag));
+        prefab.SetGameObject(new CloneTemplate(info, TemplateTechType));
         prefab.SetPdaGroupCategory(TechGroup.Personal, TechCategory.Equipment);
         if (unlockAfter != TechType.None)
             prefab.SetUnlock(unlockAfter);

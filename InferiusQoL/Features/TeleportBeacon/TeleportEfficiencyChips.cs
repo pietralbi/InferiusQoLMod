@@ -26,7 +26,7 @@ public static class TeleportEfficiencyChips
         MK1 = RegisterChip(
             classId: "InferiusTeleportEfficiencyMK1",
             displayName: "Teleport Efficiency Chip MK1",
-            description: "Reduces teleport energy cost when installed in a Teleport Beacon (default 75% of original).",
+            description: "Reduces the energy required for habitat teleportation.",
             unlockAfter: TeleportBeaconItem.TechType,
             recipe: new RecipeData
             {
@@ -42,7 +42,7 @@ public static class TeleportEfficiencyChips
         MK2 = RegisterChip(
             classId: "InferiusTeleportEfficiencyMK2",
             displayName: "Teleport Efficiency Chip MK2",
-            description: "Reduces teleport energy cost more (default 50%). Consumes MK1 in recipe.",
+            description: "Improved energy regulation for habitat teleportation.",
             unlockAfter: MK1,
             recipe: new RecipeData
             {
@@ -50,7 +50,7 @@ public static class TeleportEfficiencyChips
                 Ingredients = new List<Ingredient>
                 {
                     new Ingredient(MK1, 1),
-                    new Ingredient(TechType.Kyanite, 1),
+                    new Ingredient(TechType.Nickel, 2),
                     new Ingredient(TechType.Aerogel, 1),
                 }
             });
@@ -58,7 +58,7 @@ public static class TeleportEfficiencyChips
         MK3 = RegisterChip(
             classId: "InferiusTeleportEfficiencyMK3",
             displayName: "Teleport Efficiency Chip MK3",
-            description: "Maximum teleport efficiency (default 25% of original cost). Consumes MK2 in recipe.",
+            description: "Advanced energy regulation for maximum teleportation efficiency.",
             unlockAfter: MK2,
             recipe: new RecipeData
             {

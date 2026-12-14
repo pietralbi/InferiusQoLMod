@@ -1,4 +1,5 @@
 #nullable disable
+using InferiusQoL.Localization;
 using System;
 using System.Collections.Generic;
 using InferiusQoL.UI;
@@ -55,18 +56,18 @@ internal sealed class StackRestorePreviewUi : MonoBehaviour
 	{
 		if (!StackUidPersistence.BackupExists())
 		{
-			StackRestoreOptionsFeedback.Show("No stack backup yet. Play and save to create one.");
+			StackRestoreOptionsFeedback.Show(L.Get("InferiusQoL.Stacking.NoBackupYet"));
 			return;
 		}
 		if (!StackRestorePreviewData.TryLoadPlayerFirstPage(StackUidPersistence.GetSidecarPath(), out var page))
 		{
-			StackRestoreOptionsFeedback.Show("Could not read current stack data file.");
+			StackRestoreOptionsFeedback.Show(L.Get("InferiusQoL.Stacking.ReadCurrentFailed"));
 			return;
 		}
 		IReadOnlyList<StackBackupRing.BackupInfo> backupsOldestFirst = StackBackupRing.GetBackupsOldestFirst();
 		if (backupsOldestFirst.Count == 0)
 		{
-			StackRestoreOptionsFeedback.Show("No stack backup yet. Play and save to create one.");
+			StackRestoreOptionsFeedback.Show(L.Get("InferiusQoL.Stacking.NoBackupYet"));
 			return;
 		}
 		EnsureInstance();
@@ -99,7 +100,7 @@ internal sealed class StackRestorePreviewUi : MonoBehaviour
 			StackBackupRing.BackupInfo backupInfo = _backups[_selectedBackupIndex];
 			if (!StackRestorePreviewData.TryLoadPlayerFirstPage(backupInfo.FilePath, out var page))
 			{
-				StackRestoreOptionsFeedback.Show("Could not read the selected stack backup file.");
+				StackRestoreOptionsFeedback.Show(L.Get("InferiusQoL.Stacking.ReadBackupFailed"));
 			}
 			else
 			{
@@ -118,7 +119,11 @@ internal sealed class StackRestorePreviewUi : MonoBehaviour
 		if (!ignoreHotkeys && GameInput.GetButtonDown(GameInput.Button.UICancel))
 		{
 			Close();
+#if BELOWZERO
+			GameInput.ClearInput();
+#else
 			GameInput.ClearInput(0);
+#endif
 		}
 		else if (!ignoreHotkeys && (Input.GetKeyDown((KeyCode)276) || Input.GetKeyDown((KeyCode)97)))
 		{
@@ -233,17 +238,17 @@ internal sealed class StackRestorePreviewUi : MonoBehaviour
 		_dialogRt.sizeDelta = new Vector2(num5, num6);
 		_dialogRt.anchoredPosition = Vector2.zero;
 		((Component)_dialogRt).gameObject.AddComponent<RectMask2D>();
-		AddTitle(_dialogRt, "Restore stack backup?");
-		AddSubtitle(_dialogRt, "Inventory page 1 (top 4 rows) — current file (left) vs selected backup (right). Use ◀ ▶ or arrow keys.");
+		AddTitle(_dialogRt, L.Get("InferiusQoL.Stacking.RestoreTitle"));
+		AddSubtitle(_dialogRt, L.Get("InferiusQoL.Stacking.RestoreSubtitle"));
 		float num7 = 76f;
 		float num8 = 138f;
 		AddBackupNavBar(_dialogRt, backupInfo);
 		RectTransform parent = CreateStretchRegion(_dialogRt, "Footer", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(20f, 10f), new Vector2(-20f, 66f));
-		_cancelBtnRt = CreateActionButton(parent, "Cancel", new Vector2(0.28f, 0.5f), new Color(0.25f, 0.28f, 0.32f));
-		_restoreBtnRt = CreateActionButton(parent, "Restore backup", new Vector2(0.72f, 0.5f), new Color(0.12f, 0.38f, 0.22f));
+		_cancelBtnRt = CreateActionButton(parent, L.Get("InferiusQoL.Stacking.Cancel"), new Vector2(0.28f, 0.5f), new Color(0.25f, 0.28f, 0.32f));
+		_restoreBtnRt = CreateActionButton(parent, L.Get("InferiusQoL.Stacking.RestoreBackup"), new Vector2(0.72f, 0.5f), new Color(0.12f, 0.38f, 0.22f));
 		RectTransform parent2 = CreateStretchRegion(_dialogRt, "Body", new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(12f, num7), new Vector2(-12f, 0f - num8));
 		RectTransform obj3 = CreateStretchRegion(parent2, "CurrentColumn", new Vector2(0f, 0f), new Vector2(0.5f, 1f), new Vector2(4f, 4f), new Vector2(-6f, -4f));
-		AddColumnHeader(obj3, "Current");
+		AddColumnHeader(obj3, L.Get("InferiusQoL.Stacking.Current"));
 		BuildGrid(obj3, current, backup, num, num2, 36f, isBackupColumn: false);
 		RectTransform obj4 = CreateStretchRegion(parent2, "BackupColumn", new Vector2(0.5f, 0f), new Vector2(1f, 1f), new Vector2(6f, 4f), new Vector2(-4f, -4f));
 		AddBackupColumnHeader(obj4, backupInfo);
@@ -260,12 +265,12 @@ internal sealed class StackRestorePreviewUi : MonoBehaviour
 		RectTransform parent2 = CreateStretchRegion(parent, "BackupNavBar", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(16f, -130f), new Vector2(-16f, -76f));
 		_olderBtnEnabled = _selectedBackupIndex > 0;
 		_newerBtnEnabled = _selectedBackupIndex < _backups.Count - 1;
-		_olderBtnRt = CreateNavButton(parent2, "◀ Older", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(110f, 0f), _olderBtnEnabled);
-		_newerBtnRt = CreateNavButton(parent2, "Newer ▶", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-110f, 0f), _newerBtnEnabled);
-		string text = ((_backups.Count <= 1) ? ("Backup 1 of 1 — " + backupInfo.GetSaveLabel()) : $"Backup {_selectedBackupIndex + 1} of {_backups.Count} — {backupInfo.GetSaveLabel()}");
+		_olderBtnRt = CreateNavButton(parent2, L.Get("InferiusQoL.Stacking.Older"), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(110f, 0f), _olderBtnEnabled);
+		_newerBtnRt = CreateNavButton(parent2, L.Get("InferiusQoL.Stacking.Newer"), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-110f, 0f), _newerBtnEnabled);
+		string text = L.Get("InferiusQoL.Stacking.BackupIndex", _selectedBackupIndex + 1, _backups.Count, backupInfo.GetSaveLabel());
 		string text2 = backupInfo.FormatSaveSlotTimeLocal();
 		string text3 = backupInfo.FormatBackupTimeLocal();
-		string text4 = ((text2 != null) ? $"Save game {text2} · Stack snapshot {text3} · {num} items" : $"Stack snapshot {text3} · {num} items");
+		string text4 = ((text2 != null) ? L.Get("InferiusQoL.Stacking.SaveSnapshot", text2, text3, num) : L.Get("InferiusQoL.Stacking.Snapshot", text3, num));
 		TextMeshProUGUI obj = CreateTmp((Transform)(object)parent2, "NavLabel1", text, 15f, (FontStyles)1);
 		RectTransform rectTransform = ((TMP_Text)obj).rectTransform;
 		rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
@@ -297,8 +302,8 @@ internal sealed class StackRestorePreviewUi : MonoBehaviour
 		}
 		string saveLabel = backupInfo.GetSaveLabel();
 		string text = backupInfo.FormatSaveSlotTimeLocal();
-		AddColumnHeader(parent, (text != null) ? (saveLabel + " — save " + text) : saveLabel);
-		AddColumnSubheader(parent, $"Stack snapshot {backupInfo.FormatBackupTimeLocal()} · {num} items");
+		AddColumnHeader(parent, (text != null) ? L.Get("InferiusQoL.Stacking.SaveTime", saveLabel, text) : saveLabel);
+		AddColumnSubheader(parent, L.Get("InferiusQoL.Stacking.Snapshot", backupInfo.FormatBackupTimeLocal(), num));
 	}
 
 	private static void AddTitle(RectTransform parent, string text)

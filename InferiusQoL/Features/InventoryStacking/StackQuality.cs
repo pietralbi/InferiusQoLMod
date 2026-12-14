@@ -20,12 +20,16 @@ internal static class StackQuality
 			return;
 		}
 
+#if SUBNAUTICA
 		targetEatable.allowOverfill = sourceEatable.allowOverfill;
+#endif
 		targetEatable.despawns = sourceEatable.despawns;
 		targetEatable.despawnDelay = sourceEatable.despawnDelay;
 		targetEatable.foodValue = sourceEatable.foodValue;
 		targetEatable.waterValue = sourceEatable.waterValue;
+#if SUBNAUTICA
 		targetEatable.stomachVolume = sourceEatable.stomachVolume;
+#endif
 		targetEatable.kDecayRate = sourceEatable.kDecayRate;
 		targetEatable.SetDecomposes(sourceEatable.decomposes);
 		targetEatable.timeDecayStart = sourceEatable.timeDecayStart;

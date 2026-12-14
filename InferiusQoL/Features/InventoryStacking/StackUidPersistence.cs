@@ -1,4 +1,5 @@
 #nullable disable
+using InferiusQoL.Localization;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -337,7 +338,7 @@ internal static class StackUidPersistence
 		userMessage = null;
 		if (string.IsNullOrEmpty(backupFilePath) || !File.Exists(backupFilePath))
 		{
-			userMessage = "No stack backup file found. Play and save once to create a backup.";
+			userMessage = L.Get("InferiusQoL.Stacking.NoBackupFile");
 			return false;
 		}
 		try
@@ -355,11 +356,11 @@ internal static class StackUidPersistence
 			{
 				ForceApplyAllLiveContainersFromSidecar();
 				StackIconRefresher.ForceRefresh();
-				userMessage = "Stack counts restored from backup.";
+				userMessage = L.Get("InferiusQoL.Stacking.Restored");
 			}
 			else
 			{
-				userMessage = "Stack backup restored to disk. Load a save for in-world counts to apply.";
+				userMessage = L.Get("InferiusQoL.Stacking.RestoredToDisk");
 			}
 			ManualLogSource log = Plugin.Log;
 			if (log != null)
@@ -370,7 +371,7 @@ internal static class StackUidPersistence
 		}
 		catch (Exception ex)
 		{
-			userMessage = "Restore failed: " + ex.Message;
+			userMessage = L.Get("InferiusQoL.Stacking.RestoreFailed", ex.Message);
 			ManualLogSource log2 = Plugin.Log;
 			if (log2 != null)
 			{

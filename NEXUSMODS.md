@@ -12,6 +12,12 @@ A modular Quality-of-Life package for Subnautica. One mod, many improvements - a
 
 ### Features
 
+**Aquarium Breeding (Subnautica + Below Zero)**
+- Small aquariums breed one offspring per same-species pair at a configurable interval, staggered by species, while space is available.
+- Default: 20 game minutes (one game day), matching the base Alien Containment egg hatch duration verified in both games. Individual egg prefabs may override their hatch duration.
+- Ported from Aquarium Breeding 1.0.0, which has no options. Inferius adds an enabled-by-default toggle and a breeding interval slider (5–100 game minutes, steps of 5); both apply without a reload.
+- If the original standalone plugin is installed, it takes precedence to prevent duplicate breeding. Alien Containment breeding is unchanged.
+
 **Inventory**
 - **Enlarge player inventory** - add configurable rows/columns. Runtime updates when you move the slider.
 - **Bigger lockers** - resize vanilla Locker and Wall Locker to custom dimensions (default 6×8 / 4×5). Works both on newly-built and existing lockers.
@@ -27,13 +33,13 @@ A modular Quality-of-Life package for Subnautica. One mod, many improvements - a
 - Each tier has its own speed/drain multiplier in config.
 
 **Merged Oxygen Tanks** (4 tiers)
-- Craft in Modification Station. T1 combines 2× Plasteel Tank; T2/T3/T4 upgrade the previous merged tank.
+- Craft in Modification Station. T1 combines 2× Ultra High Capacity Tank; T2/T3/T4 upgrade the previous merged tank.
 - T1/T2/T3: inherit vanilla Plasteel speed penalty (weight).
 - **T4 Lightweight**: same capacity as T3 but no speed penalty.
 
 **Battery Rework**
-- **Reinforced Battery / Power Cell** (default 250/500) - mid-game tier, craftable in Fabricator → Resources → Electronics alongside vanilla.
-- **Hyper Battery / Power Cell** (default 1500/3000) - endgame tier in Modification Station, consumes Ion Battery/Cell in recipe.
+- **Reinforced Battery / Power Cell** (default 250/500) - mid-game tier, crafted in the Modification Station.
+- **Hyper Battery / Power Cell** (default 1000/2000) - endgame tier in Modification Station, consumes Ion Battery/Cell in recipe.
 
 **Teleport Beacon**
 - Late-game interior piece in Habitat Builder, unlocked from the Nuclear Reactor blueprint. Uses a Power Transmitter-style beacon model.
@@ -56,7 +62,7 @@ A modular Quality-of-Life package for Subnautica. One mod, many improvements - a
 - **Return surplus** - leftover crafted items go to Inventory or nearest Autosorter locker (configurable).
 
 **Oxygen Auto-Refill** *(since v0.3.0)*
-- Faster oxygen tank refill when you surface above water or enter a moonpool/habitat. Vanilla rate is 30 units/sec; default here is 120/sec (configurable up to 300).
+- Faster oxygen tank refill when you surface above water or enter a moonpool/habitat. Vanilla rate is 30 units/sec; default here is 60/sec (configurable up to 300).
 - Toggle: refill **all oxygen tanks in your inventory**, not just the equipped one.
 - No free oxygen underwater - refill only triggers where vanilla already breathes you (surface + pressurised interiors).
 
@@ -67,7 +73,8 @@ A modular Quality-of-Life package for Subnautica. One mod, many improvements - a
 
 **Mobile Resource Scanner**
 - Craft and equip a Chip that lets the HUD resource tracker scan around your current position while you hold a powered Scanner.
-- Draw the Scanner and open the resource menu with the configurable mod input (default **left mouse button**), then choose the resource to track.
+- Draw the Scanner and open the resource menu with the configured input (default **Q**), then choose the resource to track.
+- Vehicle scanning supports Seamoth/Prawn in Subnautica and one shared module for Seatruck/Prawn in Below Zero.
 - Active tracking drains the held Scanner battery on each refresh; energy use is configurable from 0-200%.
 - Range, scan interval, energy use, modifier, scanned-only filter and full-TechType listing are configurable.
 
@@ -84,9 +91,26 @@ The mod detects and respects these other mods:
 
 ### Requirements
 
-- Subnautica (not Below Zero)
+- Subnautica or Subnautica: Below Zero
 - BepInEx 5.x
 - Nautilus (the modern replacement for SMLHelper)
+
+### Below Zero compatibility
+
+**Seatruck Solar Charger Module / Seatruck Thermal Reactor Module**: passive
+power-cell charging: solar up to 1 energy/s and thermal up to 0.5 energy/s by
+default. Solar fades to zero at 200 m; thermal uses the Cyclops curve from 30 to 60 C. Same-type modules do not
+stack. Craft in Fabricator > Upgrades > Seatruck Upgrades after unlocking the
+Seatruck; thermal requires Kyanite. Separate runtime toggles and 0–200% rate
+sliders. Disable the standalone Seatruck_Solar/Seatruck_Thermal DLLs to migrate;
+existing items keep their IDs. Installed standalone plugins take precedence.
+
+The Below Zero build uses BZ's own assemblies and automatically skips SN-only
+Time Capsule behavior. Inventory Stacking, Scrollable Inventory, Backpacks,
+Tank Welder, and Mobile Resource Scanner have native BZ paths. The scanner has
+one shared module for the Seatruck and Prawn Suit (Seamoth and Prawn Suit in SN) and reuses BZ's Deconstruct binding (default
+Q) while the held Scanner is active. Seamoth Turbo, Prawn Speed, and Prawn Sonar
+remain guarded. `qol_status` reports the effective state.
 
 ### Credits
 
@@ -116,13 +140,13 @@ Built on top of BepInEx, Nautilus and Harmony. Localization contributors welcome
 - Každý tier má vlastní multiplikátor rychlosti a spotřeby v Options.
 
 **Spojené kyslíkové lahve** (4 tiery)
-- Craft ve Vylepšovací stanici. T1 spojí 2× Plasteel Tank; T2/T3/T4 vylepšují předchozí spojenou lahev.
+- Craft ve Vylepšovací stanici. T1 spojí 2× Ultra High Capacity Tank; T2/T3/T4 vylepšují předchozí spojenou lahev.
 - T1/T2/T3: dědí vanilla Plasteel penalty na rychlost plavání (váha).
 - **T4 Odlehčená**: stejná kapacita jako T3 bez jakéhokoliv penalty.
 
 **Rework baterií**
-- **Reinforced Baterie / Power Cell** (default 250/500) - mid-game tier, craft ve Fabricatoru → Resources → Electronics vedle vanilla.
-- **Hyper Baterie / Power Cell** (default 1500/3000) - endgame tier ve Vylepšovací stanici, recept spotřebuje Ion Baterii/Cell.
+- **Reinforced Baterie / Power Cell** (default 250/500) - mid-game tier, craft ve Vylepsovaci stanici.
+- **Hyper Baterie / Power Cell** (default 1000/2000) - endgame tier ve Vylepšovací stanici, recept spotřebuje Ion Baterii/Cell.
 
 **Teleportační maják**
 - Buildable interior piece v Habitat Builderu. Model mini-Aurory (mesh z Starship Souvenir).
@@ -145,7 +169,7 @@ Built on top of BepInEx, Nautilus and Harmony. Localization contributors welcome
 - **Return surplus** - přebytky z auto-craftu jdou do Inventáře nebo nejbližší Autosorter skříně (konfigurovatelné).
 
 **Auto-doplnění kyslíku** *(od v0.3.0)*
-- Rychlejší doplnění O2 tanku po vynoru nad hladinu nebo v moonpoolu/habitatu. Vanilla = 30 units/sec, default zde 120/sec (konfigurovatelné až 300).
+- Rychlejší doplnění O2 tanku po vynoru nad hladinu nebo v moonpoolu/habitatu. Vanilla = 30 units/sec, default zde 60/sec (konfigurovatelné až 300).
 - Toggle: doplnit **všechny lahve v inventáři**, ne jen equipnutou.
 - Žádný kyslík zdarma pod vodou - refill se spouští jen tam, kde tě vanilla i tak dýchá (hladina + pressurizované interiéry).
 
@@ -156,7 +180,8 @@ Built on top of BepInEx, Nautilus and Harmony. Localization contributors welcome
 
 **Mobile Resource Scanner**
 - Vyrob a osaď Chip, který dovolí HUD resource trackeru skenovat okolo aktuální pozice hráče, pokud držíš nabitý Scanner.
-- Vezmi Scanner do ruky a menu otevři přes konfigurovatelný mod input (default **levé tlačítko myši**), potom vybereš sledovanou surovinu.
+- Vezmi Scanner do ruky a menu otevři přes nastavený input (default **Q**), potom vybereš sledovanou surovinu.
+- Vehicle scanning podporuje Seamoth/Prawn v Subnautice a jeden společný modul pro Seatruck/Prawn v Below Zero.
 - Aktivní tracking spotřebovává baterii drženého Scanneru při každém refreshi; spotřeba je konfigurovatelná od 0 do 200%.
 - Dosah, interval skenu, spotřeba, modifier, filtr jen naskenovaných položek a zobrazení všech TechTypes jsou konfigurovatelné.
 
@@ -175,9 +200,26 @@ Mod detekuje a respektuje tyto další mody:
 
 ### Požadavky
 
-- Subnautica (ne Below Zero)
+- Subnautica nebo Subnautica: Below Zero
 - BepInEx 5.x
 - Nautilus (moderní náhrada SMLHelperu)
+
+### Kompatibilita Below Zero
+
+**Solární nabíjecí modul Seatrucku / Termální reaktorový modul Seatrucku**:
+pasivní nabíjení, výchozí maximum 1 energie/s pro solární a 0,5 energie/s pro termální modul. Solární výkon klesá
+na nulu ve 200 m, termální používá křivku Cyclopsu od 30 do 60 °C. Stejné typy se
+nesčítají. Fabricator > Upgrades > Seatruck Upgrades; termální recept vyžaduje
+Kyanite. Samostatné přepínače a výkon 0–200 %. Při přechodu vypněte původní
+Seatruck_Solar/Seatruck_Thermal DLL; ID existujících předmětů zůstávají zachována.
+Pokud jsou původní pluginy nainstalované, mají přednost.
+
+Below Zero build používá vlastní BZ assemblies a automaticky vynechá SN-only
+Time Capsule chování. Inventory Stacking, Scrollable Inventory, batohy, Tank
+Welder a Mobile Resource Scanner mají nativní BZ cesty. Scanner má jeden společný
+modul pro Seatruck a Prawn Suit (v SN pro Seamoth a Prawn Suit) a při drženém Scanneru používá BZ Deconstruct bind
+(default Q). Guardnuté zůstávají Seamoth Turbo, Prawn Speed a Prawn Sonar.
+`qol_status` ukazuje efektivní stav featur.
 
 ### Poděkování
 

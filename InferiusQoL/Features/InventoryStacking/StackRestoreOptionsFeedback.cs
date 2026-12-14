@@ -1,4 +1,5 @@
 #nullable disable
+using InferiusQoL.Localization;
 using System;
 using BepInEx.Logging;
 using UnityEngine;
@@ -30,15 +31,17 @@ internal static class StackRestoreOptionsFeedback
 
 	private static void TryShowOptionsDialog(string message)
 	{
+#if SUBNAUTICA
 		try
 		{
 			if ((Object)(object)uGUI.main != (Object)null && (Object)(object)uGUI.main.dialog != (Object)null)
 			{
-				uGUI.main.dialog.Show(message, (Action<int>)null, new string[1] { "OK" });
+				uGUI.main.dialog.Show(message, (Action<int>)null, new string[1] { L.Get("InferiusQoL.Stacking.OK") });
 			}
 		}
 		catch
 		{
 		}
+#endif
 	}
 }

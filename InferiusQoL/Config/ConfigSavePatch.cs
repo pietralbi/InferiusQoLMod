@@ -11,6 +11,7 @@ using InferiusQoL.Features.LockerInterior;
 using InferiusQoL.Features.LockerResize;
 using InferiusQoL.Features.OxygenRefill;
 using InferiusQoL.Features.ScrollableInventory;
+using InferiusQoL.Features.TankWelder;
 using InferiusQoL.Logging;
 using Nautilus.Json;
 
@@ -69,6 +70,7 @@ public static class ConfigSavePatch
             OxygenRefillFeature.ApplyRuntime();
             BaseGlassHullFeature.ApplyRuntime(singleton);
             BatteryItems.ApplyRuntime(singleton);
+            MergedTankCapacity.ApplyRuntime(singleton);
             CoralShellRegenFeature.ApplyRuntime();
         }
         catch (System.Exception ex)

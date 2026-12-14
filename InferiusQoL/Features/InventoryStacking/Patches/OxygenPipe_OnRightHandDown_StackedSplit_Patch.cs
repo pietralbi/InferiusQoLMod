@@ -24,10 +24,12 @@ internal static class OxygenPipe_OnRightHandDown_StackedSplit_Patch
 		{
 			return true;
 		}
+#if SUBNAUTICA
 		if (Player.main.IsBleederAttached())
 		{
 			return true;
 		}
+#endif
 		Pickupable pickupable = ((PlayerTool)__instance).pickupable;
 		if (!StackRules.CanStack(pickupable))
 		{

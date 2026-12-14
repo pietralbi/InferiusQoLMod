@@ -7,6 +7,9 @@ using Nautilus.Json;
 using Nautilus.Options;
 using Nautilus.Options.Attributes;
 using Newtonsoft.Json;
+#if BELOWZERO
+using UnityEngine;
+#endif
 
 // LoadOn intentionally omits MenuOpened: reloading every time the menu opened
 // caused sliders to disappear because of an incompatibility with our field count.
@@ -17,6 +20,11 @@ using Newtonsoft.Json;
 public class InferiusConfig : ConfigFile
 {
     private const string RequiresReloadTooltip = "Requires reload";
+#if BELOWZERO
+    private const string ScannerRoomFeatureLabel = "Scanner room drillable deposits";
+#else
+    private const string ScannerRoomFeatureLabel = "Scanner room drillables and time capsules";
+#endif
 
     // =====================================================================
     // General
@@ -32,8 +40,8 @@ public class InferiusConfig : ConfigFile
     [Toggle("Enlarge player inventory", Order = 100)]
     public bool InventoryResizeEnabled = true;
 
-    [Slider("  Extra rows", 0, 6, DefaultValue = 2, Step = 1, Order = 101)]
-    public int InventoryExtraRows = 2;
+    [Slider("  Extra rows", 0, 6, DefaultValue = 0, Step = 1, Order = 101)]
+    public int InventoryExtraRows = 0;
 
     [Slider("  Extra columns", 0, 4, DefaultValue = 0, Step = 1, Order = 102)]
     public int InventoryExtraCols = 0;
@@ -44,8 +52,8 @@ public class InferiusConfig : ConfigFile
     [Toggle("Enable inventory stacking", Tooltip = RequiresReloadTooltip, Order = 150)]
     public bool InventoryStackingEnabled = true;
 
-    [Slider("  Max stack size", 2, 100, DefaultValue = 10, Step = 1, Order = 151)]
-    public int InventoryStackingMaxStackSize = 10;
+    [Slider("  Max stack size", 2, 100, DefaultValue = 5, Step = 1, Order = 151)]
+    public int InventoryStackingMaxStackSize = 5;
 
     [Slider("  Split merge protection (seconds)", 2f, 60f, DefaultValue = 10f, Step = 1f, Order = 152)]
     public float InventoryStackingSplitMergeProtectionSeconds = 10f;
@@ -60,12 +68,15 @@ public class InferiusConfig : ConfigFile
     public string InventoryStackingMergeAllKey = "LeftShift";
 
     [Toggle("  Consumables stackable", Order = 156)]
-    public bool InventoryStackingConsumablesStackable = false;
+    public bool InventoryStackingConsumablesStackable = true;
 
-    [Toggle("  Vehicle upgrades stackable", Order = 157)]
+    [Toggle("  First aid kits stackable", Order = 157)]
+    public bool InventoryStackingFirstAidKitsStackable = true;
+
+    [Toggle("  Vehicle upgrades stackable", Order = 158)]
     public bool InventoryStackingVehicleUpgradesStackable = false;
 
-    [Button("  Restore stacking from backup (up to 100 saves)", Order = 158)]
+    [Button("  Restore stacking from backup (up to 100 saves)", Order = 159)]
     public void RestoreInventoryStackingFromBackup(ButtonClickedEventArgs e)
     {
         StackRestorePreviewUi.TryShow();
@@ -102,10 +113,14 @@ public class InferiusConfig : ConfigFile
     [Slider("  Waterproof locker height", 4, 10, DefaultValue = 7, Step = 1, Order = 208)]
     public int WaterproofLockerHeight = 7;
 
+#if SUBNAUTICA
     [Slider("  Carryall width", 2, 6, DefaultValue = 3, Step = 1, Order = 209)]
+#endif
     public int CarryallWidth = 3;
 
+#if SUBNAUTICA
     [Slider("  Carryall height", 3, 8, DefaultValue = 6, Step = 1, Order = 210)]
+#endif
     public int CarryallHeight = 6;
 
     [Slider("  Vehicle storage width", 4, 8, DefaultValue = 5, Step = 1, Order = 211)]
@@ -114,10 +129,14 @@ public class InferiusConfig : ConfigFile
     [Slider("  Vehicle storage height", 4, 8, DefaultValue = 6, Step = 1, Order = 212)]
     public int VehicleStorageHeight = 6;
 
+#if SUBNAUTICA
     [Slider("  Cyclops locker width", 2, 8, DefaultValue = 4, Step = 1, Order = 213)]
+#endif
     public int CyclopsLockerWidth = 4;
 
+#if SUBNAUTICA
     [Slider("  Cyclops locker height", 2, 10, DefaultValue = 5, Step = 1, Order = 214)]
+#endif
     public int CyclopsLockerHeight = 5;
 
     // =====================================================================
@@ -135,6 +154,30 @@ public class InferiusConfig : ConfigFile
 
     [Slider("Coral shell plate regrowth (days)", 1, 10, DefaultValue = 3, Step = 1, Order = 275)]
     public int CoralShellPlateRegrowthDays = 3;
+
+#if BELOWZERO
+    [Toggle("Unlimited table coral harvesting", Tooltip = "Knife Shelf Coral and Coral Bridges for one Table Coral Sample per hit, without damaging or depleting them.", Order = 276)]
+    public bool TableCoralHarvestEnabled = true;
+#endif
+
+    // =====================================================================
+    // Aquarium breeding
+    // =====================================================================
+
+    [Toggle("Aquarium breeding", Tooltip = "Small aquariums breed one fish per same-species pair at the configured interval, staggered by species, while space is available.", Order = 280)]
+    public bool AquariumBreedingEnabled = true;
+
+    [Slider("  Breeding interval (game minutes)", 5, 100, DefaultValue = 20, Step = 5, Tooltip = "20 game minutes = 1 in-game day, matching the default Alien Containment egg hatch time. Range: 0.25 to 5 days. Changes reschedule the next breeding; no reload required.", Order = 281)]
+    public int AquariumBreedingMinutes = 20;
+
+    // =====================================================================
+    // Restored Below Zero tools
+    // =====================================================================
+
+#if BELOWZERO
+    [Toggle("Enable stasis rifle", Tooltip = RequiresReloadTooltip, Order = 290)]
+    public bool StasisRifleEnabled = true;
+#endif
 
     // =====================================================================
     // Backpacks
@@ -156,29 +199,45 @@ public class InferiusConfig : ConfigFile
     // Seamoth turbo
     // =====================================================================
 
+#if SUBNAUTICA
     [Toggle("Enable Seamoth Turbo modules", Tooltip = RequiresReloadTooltip, Order = 400)]
+#endif
     public bool SeamothTurboEnabled = true;
 
     // Integer percentage to avoid Nautilus float serialization bug. 100 = 1.00x.
+#if SUBNAUTICA
     [Slider("  MK1 speed (%)", 100, 500, DefaultValue = 150, Step = 5, Order = 401)]
+#endif
     public int SeamothTurboMK1SpeedPercent = 150;
 
+#if SUBNAUTICA
     [Slider("  MK1 energy drain (%)", 100, 1500, DefaultValue = 300, Step = 25, Order = 402)]
+#endif
     public int SeamothTurboMK1EnergyPercent = 300;
 
+#if SUBNAUTICA
     [Slider("  MK2 speed (%)", 100, 600, DefaultValue = 200, Step = 10, Order = 403)]
+#endif
     public int SeamothTurboMK2SpeedPercent = 200;
 
+#if SUBNAUTICA
     [Slider("  MK2 energy drain (%)", 100, 2000, DefaultValue = 600, Step = 25, Order = 404)]
+#endif
     public int SeamothTurboMK2EnergyPercent = 600;
 
+#if SUBNAUTICA
     [Slider("  MK3 speed (%)", 100, 700, DefaultValue = 250, Step = 10, Order = 405)]
+#endif
     public int SeamothTurboMK3SpeedPercent = 250;
 
+#if SUBNAUTICA
     [Slider("  MK3 energy drain (%)", 100, 3500, DefaultValue = 1000, Step = 50, Order = 406)]
+#endif
     public int SeamothTurboMK3EnergyPercent = 1000;
 
+#if SUBNAUTICA
     [Slider("  Surface falloff distance (m)", 0, 60, DefaultValue = 30, Step = 1, Order = 407)]
+#endif
     public int SeamothTurboSurfaceFalloffMeters = 30;
 
     [JsonIgnore] public float SeamothTurboMK1SpeedMultiplier => SeamothTurboMK1SpeedPercent / 100f;
@@ -192,26 +251,40 @@ public class InferiusConfig : ConfigFile
     // Exosuit speed
     // =====================================================================
 
+#if SUBNAUTICA
     [Toggle("Enable Prawn Suit Speed modules", Tooltip = RequiresReloadTooltip, Order = 450)]
+#endif
     public bool ExosuitSpeedEnabled = true;
 
     // Passive speed and energy multipliers. Installed modules stack additively by bonus.
+#if SUBNAUTICA
     [Slider("  Prawn MK1 speed (%)", 100, 500, DefaultValue = 125, Step = 5, Order = 451)]
+#endif
     public int ExosuitSpeedMK1Percent = 125;
 
+#if SUBNAUTICA
     [Slider("  Prawn MK1 energy drain (%)", 100, 1000, DefaultValue = 175, Step = 25, Order = 452)]
+#endif
     public int ExosuitSpeedMK1EnergyPercent = 175;
 
+#if SUBNAUTICA
     [Slider("  Prawn MK2 speed (%)", 100, 600, DefaultValue = 145, Step = 5, Order = 453)]
+#endif
     public int ExosuitSpeedMK2Percent = 145;
 
+#if SUBNAUTICA
     [Slider("  Prawn MK2 energy drain (%)", 100, 1500, DefaultValue = 250, Step = 25, Order = 454)]
+#endif
     public int ExosuitSpeedMK2EnergyPercent = 250;
 
+#if SUBNAUTICA
     [Slider("  Prawn MK3 speed (%)", 100, 700, DefaultValue = 165, Step = 5, Order = 455)]
+#endif
     public int ExosuitSpeedMK3Percent = 165;
 
+#if SUBNAUTICA
     [Slider("  Prawn MK3 energy drain (%)", 100, 2000, DefaultValue = 350, Step = 25, Order = 456)]
+#endif
     public int ExosuitSpeedMK3EnergyPercent = 350;
 
     [JsonIgnore] public float ExosuitSpeedMK1Multiplier => ExosuitSpeedMK1Percent / 100f;
@@ -228,8 +301,17 @@ public class InferiusConfig : ConfigFile
     [Toggle("Enable Prawn Suit Jump Jet Upgrade MK2", Tooltip = RequiresReloadTooltip, Order = 470)]
     public bool ExosuitJumpJetEnabled = true;
 
-    [Slider("  Upgraded jet hover force (%)", 100, 250, DefaultValue = 120, Step = 5, Order = 471)]
-    public int ExosuitJumpJetHoverPercent = 120;
+    // BZ has no passive Speed modules; compensate with stronger standalone lift.
+#if BELOWZERO
+    private const int DefaultJumpJetHoverPercent = 130;
+    private const int DefaultJumpJetThrustDrainPercent = 150;
+#else
+    private const int DefaultJumpJetHoverPercent = 120;
+    private const int DefaultJumpJetThrustDrainPercent = 175;
+#endif
+
+    [Slider("  Upgraded jet hover force (%)", 100, 250, DefaultValue = DefaultJumpJetHoverPercent, Step = 5, Order = 471)]
+    public int ExosuitJumpJetHoverPercent = DefaultJumpJetHoverPercent;
 
     [Slider("  Upgraded jet jump force (%)", 100, 300, DefaultValue = 140, Step = 5, Order = 472)]
     public int ExosuitJumpJetImpulsePercent = 140;
@@ -237,8 +319,8 @@ public class InferiusConfig : ConfigFile
     [Slider("  Upgraded jet air control (%)", 100, 250, DefaultValue = 150, Step = 5, Order = 473)]
     public int ExosuitJumpJetAirControlPercent = 150;
 
-    [Slider("  Upgraded jet thrust drain (%)", 100, 600, DefaultValue = 250, Step = 25, Order = 474)]
-    public int ExosuitJumpJetThrustDrainPercent = 250;
+    [Slider("  Upgraded jet thrust drain (%)", 100, 600, DefaultValue = DefaultJumpJetThrustDrainPercent, Step = 25, Order = 474)]
+    public int ExosuitJumpJetThrustDrainPercent = DefaultJumpJetThrustDrainPercent;
 
     [JsonIgnore] public float ExosuitJumpJetHoverMultiplier => ExosuitJumpJetHoverPercent / 100f;
     [JsonIgnore] public float ExosuitJumpJetImpulseMultiplier => ExosuitJumpJetImpulsePercent / 100f;
@@ -249,8 +331,28 @@ public class InferiusConfig : ConfigFile
     // Exosuit sonar
     // =====================================================================
 
+#if SUBNAUTICA
     [Toggle("Enable Prawn Suit Sonar Module", Tooltip = RequiresReloadTooltip, Order = 480)]
+#endif
     public bool ExosuitSonarEnabled = true;
+
+    // =====================================================================
+    // Seatruck charging (Below Zero only)
+    // =====================================================================
+
+#if BELOWZERO
+    [Toggle("Enable Seatruck Solar Charger Module", Tooltip = "Recharges in sunlight, fading to zero at 200 m. Does not stack. Standalone Seatruck Solar takes precedence if installed.", Order = 490)]
+    public bool SeatruckSolarChargingEnabled = true;
+
+    [Slider("  Solar charge rate (%)", 0, 200, DefaultValue = 100, Step = 10, Tooltip = "100% = up to 1 energy/s at the surface in full sunlight.", Order = 491)]
+    public int SeatruckSolarChargePercent = 100;
+
+    [Toggle("Enable Seatruck Thermal Reactor Module", Tooltip = "Uses the Cyclops temperature curve from 30 to 60 C, scaled to Seatruck power capacity. Does not stack. Standalone Seatruck Thermal takes precedence if installed.", Order = 492)]
+    public bool SeatruckThermalChargingEnabled = true;
+
+    [Slider("  Thermal charge rate (%)", 0, 200, DefaultValue = 100, Step = 10, Tooltip = "100% = up to 0.5 energy/s at 60 C or hotter, matching Cyclops percentage recharge with standard cells.", Order = 493)]
+    public int SeatruckThermalChargePercent = 100;
+#endif
 
     // =====================================================================
     // Retriever
@@ -272,18 +374,19 @@ public class InferiusConfig : ConfigFile
     [Toggle("Enable Tank Welder", Tooltip = RequiresReloadTooltip, Order = 700)]
     public bool TankWelderEnabled = true;
 
-    // Integer percentage to avoid Nautilus float serialization bug.
-    [Slider("  Tier 1 multiplier (%)", 100, 250, DefaultValue = 100, Step = 10, Order = 701)]
-    public int TankWelderT1Percent = 100;
+    // Percentage of the two donor Ultra High Capacity Tanks' combined 360 oxygen.
+    // Keep the existing percentage semantics so saved custom values remain valid.
+    [Slider("  Tier 1 multiplier (%)", 50, 250, DefaultValue = 75, Step = 5, Order = 701)]
+    public int TankWelderT1Percent = 75;
 
-    [Slider("  Tier 2 multiplier (%)", 100, 250, DefaultValue = 125, Step = 5, Order = 702)]
-    public int TankWelderT2Percent = 125;
+    [Slider("  Tier 2 multiplier (%)", 50, 250, DefaultValue = 100, Step = 5, Order = 702)]
+    public int TankWelderT2Percent = 100;
 
-    [Slider("  Tier 3 multiplier (%)", 100, 250, DefaultValue = 150, Step = 5, Order = 703)]
-    public int TankWelderT3Percent = 150;
+    [Slider("  Tier 3 multiplier (%)", 50, 250, DefaultValue = 125, Step = 5, Order = 703)]
+    public int TankWelderT3Percent = 125;
 
-    [Slider("  Tier 4 multiplier (%)", 100, 250, DefaultValue = 150, Step = 5, Order = 704)]
-    public int TankWelderT4Percent = 150;
+    [Slider("  Tier 4 multiplier (%)", 50, 250, DefaultValue = 125, Step = 5, Order = 704)]
+    public int TankWelderT4Percent = 125;
 
     [JsonIgnore] public float TankWelderT1Multiplier => TankWelderT1Percent / 100f;
     [JsonIgnore] public float TankWelderT2Multiplier => TankWelderT2Percent / 100f;
@@ -303,18 +406,18 @@ public class InferiusConfig : ConfigFile
     [Slider("  Reinforced Power Cell capacity", 200, 1000, DefaultValue = 500, Step = 20, Order = 802)]
     public int ReinforcedPowerCellCapacity = 500;
 
-    [Slider("  Hyper Battery capacity", 1000, 3000, DefaultValue = 1500, Step = 50, Order = 803)]
-    public int HyperBatteryCapacity = 1500;
+    [Slider("  Hyper Battery capacity", 1000, 3000, DefaultValue = 1000, Step = 50, Order = 803)]
+    public int HyperBatteryCapacity = 1000;
 
-    [Slider("  Hyper Power Cell capacity", 2000, 6000, DefaultValue = 3000, Step = 100, Order = 804)]
-    public int HyperPowerCellCapacity = 3000;
+    [Slider("  Hyper Power Cell capacity", 2000, 6000, DefaultValue = 2000, Step = 100, Order = 804)]
+    public int HyperPowerCellCapacity = 2000;
 
     // =====================================================================
     // Teleport Beacon
     // =====================================================================
 
     [Toggle("Enable Teleport Beacon", Tooltip = RequiresReloadTooltip, Order = 900)]
-    public bool TeleportBeaconEnabled = true;
+    public bool TeleportBeaconEnabled = false;
 
     [Slider("  Source base cost (J)", 0, 5000, DefaultValue = 250, Step = 25, Order = 901)]
     public int TeleportSourceCostJoules = 250;
@@ -368,14 +471,14 @@ public class InferiusConfig : ConfigFile
     public string LockerMoverKey = "G";
 
     [Toggle("  Require empty hands", Order = 1002)]
-    public bool LockerMoverRequireEmptyHands = false;
+    public bool LockerMoverRequireEmptyHands = true;
 
     // =====================================================================
     // Inventory Viewer (aggregate overview across containers)
     // =====================================================================
 
     [Toggle("Enable Inventory Viewer", Tooltip = RequiresReloadTooltip, Order = 1300)]
-    public bool InventoryViewerEnabled = true;
+    public bool InventoryViewerEnabled = false;
 
     [Choice("  Toggle key",
         new[] { "I", "J", "K", "L", "M", "N", "O", "P", "U", "Y" },
@@ -427,18 +530,21 @@ public class InferiusConfig : ConfigFile
     public bool OxygenRefillEnabled = true;
 
     // Vanilla = 30 units/sec when surfaced or in a base. Higher = faster tank refill.
-    [Slider("  Refill rate (units/sec)", 30, 300, DefaultValue = 120, Step = 10, Order = 1201)]
-    public int OxygenRefillRate = 120;
+    [Slider("  Refill rate (units/sec)", 30, 300, DefaultValue = 60, Step = 10, Order = 1201)]
+    public int OxygenRefillRate = 60;
 
     [Toggle("  Refill all tanks in inventory", Order = 1202)]
-    public bool OxygenRefillInventoryTanks = true;
+    public bool OxygenRefillInventoryTanks = false;
 
     // =====================================================================
     // Scanner Room
     // =====================================================================
 
-    [Toggle("Scanner room drillables and time capsules", Tooltip = RequiresReloadTooltip, Order = 1400)]
+    [Toggle(ScannerRoomFeatureLabel, Tooltip = RequiresReloadTooltip, Order = 1400)]
     public bool ScannerRoomDrillableScanEnabled = true;
+
+    [Toggle("Enable Dynamic Scanner Blips", Tooltip = "Requires reload. Configure blip size, distance and opacity in Options > Graphics.", Order = 1401)]
+    public bool DynamicScannerBlipsEnabled = true;
 
     // =====================================================================
     // Easy Seeds
@@ -454,6 +560,11 @@ public class InferiusConfig : ConfigFile
         new[] { "Shift", "None", "Ctrl", "Alt", "LeftShift", "RightShift", "LeftCtrl", "RightCtrl", "LeftAlt", "RightAlt" },
         Order = 1427)]
     public string EasySeedsHarvestModifier = "Shift";
+
+#if BELOWZERO
+    [Keybind("  Harvest key", Order = 1428)]
+    public KeyCode EasySeedsHarvestKey = KeyCode.Mouse0;
+#endif
 
     // =====================================================================
     // Mobile Resource Scanner
@@ -506,7 +617,12 @@ public class InferiusConfig : ConfigFile
         Order = 1464)]
     public string MobileResourceScannerMenuModifier = "None";
 
-    [Button("  Reset selected resource", Order = 1465)]
+#if BELOWZERO
+    [Keybind("  Open menu key", Order = 1465)]
+    public KeyCode MobileResourceScannerMenuKey = KeyCode.Q;
+#endif
+
+    [Button("  Reset selected resource", Order = 1466)]
     public void ResetMobileResourceScannerResource(ButtonClickedEventArgs e)
     {
         MobileResourceScannerCurrentResource = TechType.None.ToString();

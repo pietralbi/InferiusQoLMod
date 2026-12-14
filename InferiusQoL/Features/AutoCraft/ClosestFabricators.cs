@@ -52,14 +52,30 @@ public static class ClosestFabricators
         var result = new List<GhostCrafter>();
         GhostCrafter[] found = new GhostCrafter[0];
 
+        // The active crafting station can make intermediate ingredients even
+        // when it is outside the nearby-storage search (BZ's drop pod has no
+        // EscapePod or SubRoot). Include it before recipe availability is checked,
+        // not only later when GhostCraft starts consuming energy.
+        var origin = AutoCraftHelpers.SearchOriginTransform;
+        var activeCrafter = origin != null ? origin.GetComponent<GhostCrafter>() : null;
+        if (activeCrafter != null && AutoCraftMain.IsGhostCrafterCraftTree(activeCrafter.craftTree))
+            result.Add(activeCrafter);
+
         var useStorage = AutoCraftSettings.UseStorage;
         if (useStorage == NeighboringStorage.Off) return result.ToArray();
 
         if (useStorage == NeighboringStorage.Inside && Player.main != null && Player.main.IsInside())
         {
+#if SUBNAUTICA
             if (Player.main.currentEscapePod != null)
                 found = Player.main.currentEscapePod.GetComponentsInChildren<GhostCrafter>();
-            else if (Player.main.IsInSub() && Player.main.currentSub != null)
+            else
+#elif BELOWZERO
+            if (Player.main.currentInterior != null)
+                found = Player.main.currentInterior.GetGameObject().GetComponentsInChildren<GhostCrafter>();
+            else
+#endif
+            if (Player.main.IsInSub() && Player.main.currentSub != null)
                 found = Player.main.currentSub.GetComponentsInChildren<GhostCrafter>();
         }
         else if (useStorage == NeighboringStorage.Range100)
@@ -68,12 +84,14 @@ public static class ClosestFabricators
             var rangeM = AutoCraftSettings.RangeMeters;
             var rangeSq = AutoCraftSettings.RangeMetersSquared;
 
+#if SUBNAUTICA
             if (EscapePod.main != null)
             {
                 var diff = originPos - EscapePod.main.transform.position;
                 if (diff.sqrMagnitude < rangeSq)
                     found = EscapePod.main.GetComponentsInChildren<GhostCrafter>();
             }
+#endif
             foreach (var vehicle in UnityEngine.Object.FindObjectsOfType<Vehicle>())
             {
                 if (vehicle?.liveMixin != null && vehicle.liveMixin.IsAlive() && vehicle.GetDistanceTo(originPos) < rangeM)
@@ -92,7 +110,7 @@ public static class ClosestFabricators
             if (!AutoCraftMain.IsGhostCrafterCraftTree(gc.craftTree)) continue;
             var constructable = gc.GetComponent<Constructable>();
             if (constructable != null && !constructable.constructed) continue;
-            result.Add(gc);
+            if (!result.Contains(gc)) result.Add(gc);
         }
 
         var originPosFinal = AutoCraftHelpers.SearchOriginPosition;

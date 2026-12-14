@@ -42,6 +42,18 @@ public static class StorageContainer_Awake_Patch
 
     private static bool TryGetTargetSize(TechType techType, StorageContainer sc, InferiusConfig cfg, out int w, out int h)
     {
+        // The Prawn has one shared cargo bay whose size is owned by Exosuit,
+        // rather than a fixed-size locker for each storage module. Match the
+        // vanilla calculation before TechType/name-based vehicle detection so
+        // loading or reapplying settings cannot discard the extra module rows.
+        var exosuit = sc.GetComponentInParent<Exosuit>();
+        if (exosuit != null && exosuit.storageContainer == sc)
+        {
+            w = 6;
+            h = 4 + exosuit.modules.GetCount(TechType.VehicleStorageModule);
+            return true;
+        }
+
         switch (techType)
         {
             case TechType.Locker:
@@ -50,18 +62,22 @@ public static class StorageContainer_Awake_Patch
                 w = cfg.WallLockerWidth; h = cfg.WallLockerHeight; return true;
             case TechType.SmallStorage:
                 w = cfg.WaterproofLockerWidth; h = cfg.WaterproofLockerHeight; return true;
+#if SUBNAUTICA
             case TechType.LuggageBag:
                 w = cfg.CarryallWidth; h = cfg.CarryallHeight; return true;
+#endif
             case TechType.VehicleStorageModule:
                 w = cfg.VehicleStorageWidth; h = cfg.VehicleStorageHeight; return true;
         }
 
         // Vehicle storage slots do not have TechType on the StorageContainer GameObject.
         // Detect them through the SeamothStorageContainer component or parent Vehicle.
+#if SUBNAUTICA
         if (IsCyclopsBundledLocker(sc))
         {
             w = cfg.CyclopsLockerWidth; h = cfg.CyclopsLockerHeight; return true;
         }
+#endif
 
         if (IsVehicleStorageSlot(sc))
         {
@@ -71,6 +87,7 @@ public static class StorageContainer_Awake_Patch
         w = 0; h = 0; return false;
     }
 
+#if SUBNAUTICA
     private static bool IsCyclopsBundledLocker(StorageContainer sc)
     {
         // Cyclops built-in wall lockers are StorageContainers paired with a
@@ -79,12 +96,15 @@ public static class StorageContainer_Awake_Patch
             || sc.GetComponentInParent<CyclopsLocker>() != null
             || sc.GetComponentInChildren<CyclopsLocker>() != null;
     }
+#endif
 
     private static bool IsVehicleStorageSlot(StorageContainer sc)
     {
         // Seamoth storage slot: SeamothStorageContainer component wraps StorageContainer
+#if SUBNAUTICA
         if (sc.GetComponent<SeamothStorageContainer>() != null) return true;
         if (sc.GetComponentInParent<SeamothStorageContainer>() != null) return true;
+#endif
 
         // Prawn/Exosuit storage slot: StorageContainer is a direct deep child of the
         // Exosuit prefab. Verify that the parent is a Vehicle (Exosuit/Seamoth) and

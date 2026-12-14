@@ -19,15 +19,15 @@ public enum MergedTankTier
 }
 
 /// <summary>
-/// 4 merged oxygen tank tiers. Each is cloned from PlasteelTank (Ultra High
-/// Capacity Tank), and its capacity is set when the prefab spawns through the
+/// 4 merged oxygen tank tiers. Each uses the HighCapacityTank model, and its
+/// capacity is set from two Ultra High Capacity Tanks when the prefab spawns through the
 /// CloneTemplate.ModifyPrefab delegate. A Harmony patch on Oxygen.Awake did not
 /// run on the cloned prefab.
 ///
 /// Progression:
-///   T1 - unlocked with the PlasteelTank blueprint (2x Plasteel Tank + WiringKit)
-///   T2 - unlocked after T1                 (T1 + AdvWiring + Magnetite)
-///   T3 - unlocked after T2                 (T2 + Polyaniline + Kyanite)
+///   T1 - unlocked with the Ultra High Capacity Tank blueprint (2 tanks + WiringKit)
+///   T2 - unlocked after T1                 (T1 + AdvWiring + Magnetite/Ruby)
+///   T3 - unlocked after T2                 (T2 + Polyaniline + Nickel)
 ///   T4 - unlocked after T3, lightweight with no speed penalty
 /// </summary>
 public static class TankWelderItems
@@ -58,26 +58,24 @@ public static class TankWelderItems
             CraftTree.Type.Workbench,
             CraftTreeTab,
             label,
-            SpriteManager.Get(TechType.PlasteelTank));
+            SpriteManager.Get(TechType.HighCapacityTank));
     }
 
     public static void Register()
     {
-        var cfg = InferiusConfig.Instance;
-
         MergedTankT1 = RegisterMergedTank(
             classId: T1ClassId,
             displayName: "Merged Ultra Tank MK1",
-            description: "Bigger oxygen tank made from two Lightweight High Capacity Tanks.",
-            unlockAfter: TechType.PlasteelTank,
-            multiplier: cfg.TankWelderT1Multiplier,
+            description: "Combined-cylinder oxygen supply. Highly compressed breathable air.",
+            unlockAfter: TechType.HighCapacityTank,
+            tier: MergedTankTier.T1,
             lightweight: false,
             recipe: new RecipeData
             {
                 craftAmount = 1,
                 Ingredients = new List<Ingredient>
                 {
-                    new Ingredient(TechType.PlasteelTank, 2),
+                    new Ingredient(TechType.HighCapacityTank, 2),
                     new Ingredient(TechType.WiringKit, 1),
                 }
             });
@@ -85,9 +83,9 @@ public static class TankWelderItems
         MergedTankT2 = RegisterMergedTank(
             classId: T2ClassId,
             displayName: "Merged Ultra Tank MK2",
-            description: "Higher-capacity merged tank.",
+            description: "Reinforced combined-cylinder oxygen supply with increased storage pressure.",
             unlockAfter: MergedTankT1,
-            multiplier: cfg.TankWelderT2Multiplier,
+            tier: MergedTankTier.T2,
             lightweight: false,
             recipe: new RecipeData
             {
@@ -96,16 +94,21 @@ public static class TankWelderItems
                 {
                     new Ingredient(MergedTankT1, 1),
                     new Ingredient(TechType.AdvancedWiringKit, 1),
+#if BELOWZERO
+                    // BZ Magnetite is a scarce detour; Ruby fits this intermediate tier.
+                    new Ingredient(TechType.AluminumOxide, 2),
+#else
                     new Ingredient(TechType.Magnetite, 1),
+#endif
                 }
             });
 
         MergedTankT3 = RegisterMergedTank(
             classId: T3ClassId,
             displayName: "Merged Ultra Tank MK3",
-            description: "Advanced merged tank.",
+            description: "Advanced combined-cylinder oxygen supply. Maximum air compression.",
             unlockAfter: MergedTankT2,
-            multiplier: cfg.TankWelderT3Multiplier,
+            tier: MergedTankTier.T3,
             lightweight: false,
             recipe: new RecipeData
             {
@@ -114,16 +117,16 @@ public static class TankWelderItems
                 {
                     new Ingredient(MergedTankT2, 1),
                     new Ingredient(TechType.Polyaniline, 1),
-                    new Ingredient(TechType.Kyanite, 1),
+                    new Ingredient(TechType.Nickel, 2),
                 }
             });
 
         MergedTankT4 = RegisterMergedTank(
             classId: T4ClassId,
             displayName: "Lightweight Merged Ultra Tank",
-            description: "Lightweight advanced merged tank without swim speed penalty.",
+            description: "Lightweight composite oxygen supply. Maximum air compression with unrestricted maneuverability.",
             unlockAfter: MergedTankT3,
-            multiplier: cfg.TankWelderT4Multiplier,
+            tier: MergedTankTier.T4,
             lightweight: true,
             recipe: new RecipeData
             {
@@ -154,7 +157,7 @@ public static class TankWelderItems
         string displayName,
         string description,
         TechType unlockAfter,
-        float multiplier,
+        MergedTankTier tier,
         bool lightweight,
         RecipeData recipe)
     {
@@ -168,18 +171,19 @@ public static class TankWelderItems
             _ => null,
         };
         info.WithIcon(iconFile != null
-            ? InferiusQoL.Assets.IconLoader.LoadOrFallback(iconFile, TechType.PlasteelTank)
-            : SpriteManager.Get(TechType.PlasteelTank));
+            ? InferiusQoL.Assets.IconLoader.LoadOrFallback(iconFile, TechType.HighCapacityTank)
+            : SpriteManager.Get(TechType.HighCapacityTank));
 
-        // Explicit inventory size (vanilla PlasteelTank = 3x3). Without this,
+        // Explicit inventory size (vanilla Ultra High Capacity Tank = 3x3). Without this,
         // Nautilus defaults to 1x1 for custom TechTypes.
         info.WithSizeInInventory(new Vector2int(3, 3));
 
         var prefab = new CustomPrefab(info);
 
-        var cloneTemplate = new CloneTemplate(info, TechType.PlasteelTank)
+        var cloneTemplate = new CloneTemplate(info, TechType.HighCapacityTank)
         {
-            ModifyPrefab = (obj) => ConfigureMergedTankPrefab(obj, classId, multiplier, lightweight),
+            // Read live settings when preparing a prefab, not a multiplier captured at startup.
+            ModifyPrefab = (obj) => ConfigureMergedTankPrefab(obj, classId, tier, lightweight),
         };
         prefab.SetGameObject(cloneTemplate);
 
@@ -197,7 +201,7 @@ public static class TankWelderItems
         return info.TechType;
     }
 
-    private static void ConfigureMergedTankPrefab(GameObject obj, string classId, float multiplier, bool lightweight)
+    private static void ConfigureMergedTankPrefab(GameObject obj, string classId, MergedTankTier tier, bool lightweight)
     {
         var oxygen = obj.GetComponent<Oxygen>();
         if (oxygen == null)
@@ -206,11 +210,9 @@ public static class TankWelderItems
             return;
         }
 
-        var baseCapacity = oxygen.oxygenCapacity; // vanilla PlasteelTank value
-        var newCapacity = baseCapacity * 2f * multiplier;
-        oxygen.oxygenCapacity = newCapacity;
+        MergedTankCapacity.Apply(oxygen, tier, InferiusConfig.Instance);
 
         QoLLog.Info(Category.TankWelder,
-            $"ModifyPrefab {classId}: sourceCapacity={baseCapacity:0.0}s x 2 x {multiplier:0.00} -> {newCapacity:0.0}s (lightweight={lightweight})");
+            $"ModifyPrefab {classId}: {oxygen.oxygenCapacity:0.0} oxygen (lightweight={lightweight})");
     }
 }

@@ -13,7 +13,7 @@ internal static class HotkeyFocusGuard
 	{
 		try
 		{
-			if (GameInput.IsRebinding)
+			if (InputCompatibility.IsRebinding)
 			{
 				return true;
 			}

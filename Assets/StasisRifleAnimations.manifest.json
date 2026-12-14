@@ -1,0 +1,42 @@
+[
+  {
+    "state": "both.stunrifle.stunrifle_using",
+    "clip": "stasus gun fire",
+    "bytes": 22388
+  },
+  {
+    "state": "both.stunrifle.holding_stunrifle",
+    "clip": "stasus gun idle",
+    "bytes": 23612
+  },
+  {
+    "state": "both.stunrifle.stunrifle_draw",
+    "clip": "stasus gun deploy",
+    "bytes": 32368
+  },
+  {
+    "state": "both.stunrifle.stunrifle_bash",
+    "clip": "stasus gun bash",
+    "bytes": 22896
+  },
+  {
+    "state": "both.stunrifle.stasis rifle charging",
+    "clip": "stasus gun charging",
+    "bytes": 28416
+  },
+  {
+    "state": "both.stunrifle.stasus gun firstuse",
+    "clip": "First_use_anim",
+    "bytes": 60796
+  },
+  {
+    "state": "both.stunrifle.stasus gun reload",
+    "clip": "stasus gun reload",
+    "bytes": 43472
+  },
+  {
+    "state": "both.stunrifle.Holster",
+    "clip": "Stasis_rifle_unequip",
+    "bytes": 16544
+  }
+]

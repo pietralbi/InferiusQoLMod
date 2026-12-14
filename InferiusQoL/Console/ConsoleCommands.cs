@@ -23,7 +23,7 @@ public static class ConsoleCommands
         InferiusQoL.Features.InventoryResize.InventoryResizePatch.ApplyRuntime();
         BatteryItems.ApplyRuntime();
         LockerInteriorFeature.ApplyRuntime();
-        return "Applied runtime config. Note: some changes still require restart (locker resize, custom item registration).";
+        return L.Get("InferiusQoL.Console.Applied");
     }
 
     [ConsoleCommand("qol_status")]
@@ -32,6 +32,7 @@ public static class ConsoleCommands
         var c = InferiusConfig.Instance;
         var sb = new StringBuilder();
         sb.AppendLine(L.Get("InferiusQoL.Status.Header", MyPluginInfo.PLUGIN_VERSION));
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusGameTarget", GameCompatibility.GameName));
         sb.AppendLine($"  {L.Get("InferiusQoL.Status.Verbosity", QoLLog.CurrentVerbosity)}");
         sb.AppendLine($"  {L.Get("InferiusQoL.Status.CustomizedStorage", Plugin.HasCustomizedStorage)}");
         sb.AppendLine($"  {L.Get("InferiusQoL.Status.AdvancedInventory", Plugin.HasAdvancedInventory)}");
@@ -39,28 +40,38 @@ public static class ConsoleCommands
         sb.AppendLine($"  {L.Get("InferiusQoL.Status.BagEquipment", Plugin.HasBagEquipment)}");
         sb.AppendLine($"  {L.Get("InferiusQoL.Status.EasyCraft", Plugin.HasEasyCraft)}");
         sb.AppendLine($"  {L.Get("InferiusQoL.Status.VisibleLockerInteriorExternal", Plugin.HasVisibleLockerInterior)}");
-        sb.AppendLine($"  SlotExtender detected:      {Plugin.HasSlotExtender}");
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusSlotExtender", Plugin.HasSlotExtender));
         sb.AppendLine(L.Get("InferiusQoL.Status.Features"));
-        sb.AppendLine($"  {L.Get("InferiusQoL.Status.InventoryResize"),-18} {OnOff(c.InventoryResizeEnabled)} (+{c.InventoryExtraRows}R/+{c.InventoryExtraCols}C)");
-        sb.AppendLine($"  {L.Get("InferiusQoL.Status.ScrollableInventory"),-18} {(Plugin.HasAdvancedInventory ? "external AdvancedInventory" : OnOff(true))} (max visible rows {c.ScrollableInventoryMaxVisibleRows})");
-        sb.AppendLine($"  {L.Get("InferiusQoL.Status.InventoryStacking"),-18} {(Plugin.HasInventoryStacking ? "external MR_InventoryStacking" : OnOff(c.InventoryStackingEnabled))} (max stack {c.InventoryStackingMaxStackSize})");
-        sb.AppendLine($"  {L.Get("InferiusQoL.Status.LockerResize"),-18} {OnOff(c.LockerResizeEnabled)} ({c.LockerWidth}x{c.LockerHeight}, wall {c.WallLockerWidth}x{c.WallLockerHeight}, cyclops {c.CyclopsLockerWidth}x{c.CyclopsLockerHeight})");
-        sb.AppendLine($"  {L.Get("InferiusQoL.Status.LockerInterior"),-18} {(Plugin.HasVisibleLockerInterior ? "external VisibleLockerInterior" : OnOff(c.LockerInteriorEnabled))} (brightness {c.LockerInteriorBrightnessPercent}%)");
-        sb.AppendLine($"  {L.Get("InferiusQoL.Status.BaseGlass"),-18} {c.BaseGlassHullPenaltyPercent}% penalty");
-        sb.AppendLine($"  {L.Get("InferiusQoL.Status.Backpacks"),-18} {OnOff(c.BackpacksEnabled)} (S/M/L rows = {c.BackpackSmallRows}/{c.BackpackMediumRows}/{c.BackpackLargeRows})");
-        sb.AppendLine($"  {L.Get("InferiusQoL.Status.SeamothTurbo"),-18} {OnOff(c.SeamothTurboEnabled)} (MK1 {c.SeamothTurboMK1SpeedMultiplier:0.0}x/{c.SeamothTurboMK1EnergyMultiplier:0.0}x, MK2 {c.SeamothTurboMK2SpeedMultiplier:0.0}x/{c.SeamothTurboMK2EnergyMultiplier:0.0}x, MK3 {c.SeamothTurboMK3SpeedMultiplier:0.0}x/{c.SeamothTurboMK3EnergyMultiplier:0.0}x)");
-        sb.AppendLine($"  {L.Get("InferiusQoL.Status.ExosuitSpeed"),-18} {OnOff(c.ExosuitSpeedEnabled)} (MK1 {c.ExosuitSpeedMK1Multiplier:0.0}x/{c.ExosuitSpeedMK1EnergyMultiplier:0.0}x, MK2 {c.ExosuitSpeedMK2Multiplier:0.0}x/{c.ExosuitSpeedMK2EnergyMultiplier:0.0}x, MK3 {c.ExosuitSpeedMK3Multiplier:0.0}x/{c.ExosuitSpeedMK3EnergyMultiplier:0.0}x)");
-        sb.AppendLine($"  {L.Get("InferiusQoL.Status.ExosuitJumpJet"),-18} {OnOff(c.ExosuitJumpJetEnabled)} (hover {c.ExosuitJumpJetHoverMultiplier:0.0}x, jump {c.ExosuitJumpJetImpulseMultiplier:0.0}x, air {c.ExosuitJumpJetAirControlMultiplier:0.0}x, drain {c.ExosuitJumpJetThrustDrainMultiplier:0.0}x)");
-        sb.AppendLine($"  {L.Get("InferiusQoL.Status.ExosuitSonar"),-18} {OnOff(c.ExosuitSonarEnabled)}");
-        sb.AppendLine($"  {L.Get("InferiusQoL.Status.Retriever"),-18} {OnOff(c.RetrieverEnabled)} ({c.RetrieverActionCostJoules} J/item, min {c.RetrieverMinBasePowerPercent}% power)");
-        sb.AppendLine($"  {L.Get("InferiusQoL.Status.TankWelder"),-18} {OnOff(c.TankWelderEnabled)} (T1 {c.TankWelderT1Multiplier:0.0}x / T2 {c.TankWelderT2Multiplier:0.0}x / T3 {c.TankWelderT3Multiplier:0.0}x / T4 {c.TankWelderT4Multiplier:0.0}x)");
+#if BELOWZERO
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusStasisRifle", OnOff(InferiusQoL.Features.StasisRifle.StasisRifleFeature.Registered)));
+#endif
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusAquarium", (InferiusQoL.Features.AquariumBreeding.AquariumBreedingFeature.External ? L.Get("InferiusQoL.Console.ExternalMod") : OnOff(InferiusQoL.Features.AquariumBreeding.AquariumBreedingFeature.Active)), InferiusQoL.Features.AquariumBreeding.AquariumBreedingFeature.IntervalSeconds / 60d));
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusInventory", L.Get("InferiusQoL.Status.InventoryResize"), OnOff(c.InventoryResizeEnabled), c.InventoryExtraRows, c.InventoryExtraCols));
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusScrollable", L.Get("InferiusQoL.Status.ScrollableInventory"), FeatureState(GameFeature.ScrollableInventory, !Plugin.HasAdvancedInventory), c.ScrollableInventoryMaxVisibleRows));
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusStacking", L.Get("InferiusQoL.Status.InventoryStacking"), FeatureState(GameFeature.InventoryStacking, c.InventoryStackingEnabled), c.InventoryStackingMaxStackSize));
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusLocker", L.Get("InferiusQoL.Status.LockerResize"), OnOff(c.LockerResizeEnabled), LockerResizeDetails(c)));
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusLockerInterior", L.Get("InferiusQoL.Status.LockerInterior"), (Plugin.HasVisibleLockerInterior ? L.Get("InferiusQoL.Console.ExternalLockerInterior") : OnOff(c.LockerInteriorEnabled)), c.LockerInteriorBrightnessPercent));
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusGlass", L.Get("InferiusQoL.Status.BaseGlass"), c.BaseGlassHullPenaltyPercent));
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusBackpacks", L.Get("InferiusQoL.Status.Backpacks"), FeatureState(GameFeature.Backpacks, c.BackpacksEnabled), c.BackpackSmallRows, c.BackpackMediumRows, c.BackpackLargeRows));
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusTurbo", L.Get("InferiusQoL.Status.SeamothTurbo"), FeatureState(GameFeature.SeamothTurbo, c.SeamothTurboEnabled), c.SeamothTurboMK1SpeedMultiplier, c.SeamothTurboMK1EnergyMultiplier, c.SeamothTurboMK2SpeedMultiplier, c.SeamothTurboMK2EnergyMultiplier, c.SeamothTurboMK3SpeedMultiplier, c.SeamothTurboMK3EnergyMultiplier));
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusPrawnSpeed", L.Get("InferiusQoL.Status.ExosuitSpeed"), FeatureState(GameFeature.ExosuitSpeed, c.ExosuitSpeedEnabled), c.ExosuitSpeedMK1Multiplier, c.ExosuitSpeedMK1EnergyMultiplier, c.ExosuitSpeedMK2Multiplier, c.ExosuitSpeedMK2EnergyMultiplier, c.ExosuitSpeedMK3Multiplier, c.ExosuitSpeedMK3EnergyMultiplier));
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusPrawnJets", L.Get("InferiusQoL.Status.ExosuitJumpJet"), OnOff(c.ExosuitJumpJetEnabled), c.ExosuitJumpJetHoverMultiplier, c.ExosuitJumpJetImpulseMultiplier, c.ExosuitJumpJetAirControlMultiplier, c.ExosuitJumpJetThrustDrainMultiplier));
+        sb.AppendLine($"  {L.Get("InferiusQoL.Status.ExosuitSonar"),-18} {FeatureState(GameFeature.ExosuitSonar, c.ExosuitSonarEnabled)}");
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusRetriever", L.Get("InferiusQoL.Status.Retriever"), OnOff(c.RetrieverEnabled), c.RetrieverActionCostJoules, c.RetrieverMinBasePowerPercent));
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusTanks", L.Get("InferiusQoL.Status.TankWelder"), FeatureState(GameFeature.TankWelder, c.TankWelderEnabled), c.TankWelderT1Multiplier, c.TankWelderT2Multiplier, c.TankWelderT3Multiplier, c.TankWelderT4Multiplier));
         sb.AppendLine($"  {L.Get("InferiusQoL.Status.BatteryRework"),-18} {OnOff(c.BatteryReworkEnabled)} (RB{c.ReinforcedBatteryCapacity}/RPC{c.ReinforcedPowerCellCapacity}/HB{c.HyperBatteryCapacity}/HPC{c.HyperPowerCellCapacity})");
-        sb.AppendLine($"  {L.Get("InferiusQoL.Status.TeleportBeacon"),-18} {OnOff(c.TeleportBeaconEnabled)} ({c.TeleportSourceCostJoules}+{c.TeleportTargetCostJoules} J, cd {c.TeleportCooldownSeconds}s, min {c.TeleportMinBasePowerPercent}%)");
-        sb.AppendLine($"  {L.Get("InferiusQoL.Status.LockerMover"),-18} {OnOff(c.LockerMoverEnabled)} (key {c.LockerMoverKey}, clipboard: {(InferiusQoL.Features.LockerMover.LockerMoverClipboard.HasContent ? $"{InferiusQoL.Features.LockerMover.LockerMoverClipboard.ItemCount} items ({InferiusQoL.Features.LockerMover.LockerMoverClipboard.SourceTechType})" : "empty")})");
-        sb.AppendLine($"  {L.Get("InferiusQoL.Status.AutoCraft"),-18} {OnOff(c.AutoCraftEnabled)} (storage: {c.AutoCraftUseStorage}, return: {c.AutoCraftReturnSurplus}, tooltips: {OnOff(c.AutoCraftBetterTooltips)})");
-        sb.AppendLine($"  {L.Get("InferiusQoL.Status.InventoryViewer"),-18} {OnOff(c.InventoryViewerEnabled)} (key {c.InventoryViewerKey}, range {c.InventoryViewerRangeMeters}m)");
-        sb.AppendLine($"  {L.Get("InferiusQoL.Status.OxygenRefill"),-18} {OnOff(c.OxygenRefillEnabled)} ({c.OxygenRefillRate} units/s)");
-        sb.AppendLine($"  {L.Get("InferiusQoL.Status.ScannerRoom"),-18} {OnOff(c.ScannerRoomDrillableScanEnabled)} (drillable deposits, time capsules)");
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusTeleport", L.Get("InferiusQoL.Status.TeleportBeacon"), OnOff(c.TeleportBeaconEnabled), c.TeleportSourceCostJoules, c.TeleportTargetCostJoules, c.TeleportCooldownSeconds, c.TeleportMinBasePowerPercent));
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusMover", L.Get("InferiusQoL.Status.LockerMover"), OnOff(c.LockerMoverEnabled), c.LockerMoverKey, (InferiusQoL.Features.LockerMover.LockerMoverClipboard.HasContent ? L.Get("InferiusQoL.Console.ClipboardContents", InferiusQoL.Features.LockerMover.LockerMoverClipboard.ItemCount, Language.main.Get(InferiusQoL.Features.LockerMover.LockerMoverClipboard.SourceTechType)) : L.Get("InferiusQoL.Console.Empty"))));
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusAutoCraft", L.Get("InferiusQoL.Status.AutoCraft"), OnOff(c.AutoCraftEnabled), Language.main.Get(c.AutoCraftUseStorage), Language.main.Get(c.AutoCraftReturnSurplus), OnOff(c.AutoCraftBetterTooltips)));
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusViewer", L.Get("InferiusQoL.Status.InventoryViewer"), OnOff(c.InventoryViewerEnabled), c.InventoryViewerKey, c.InventoryViewerRangeMeters));
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusOxygen", L.Get("InferiusQoL.Status.OxygenRefill"), OnOff(c.OxygenRefillEnabled), c.OxygenRefillRate));
+        sb.AppendLine($"  {L.Get("InferiusQoL.Status.ScannerRoom"),-18} {OnOff(c.ScannerRoomDrillableScanEnabled)} ({(GameCompatibility.SupportsTimeCapsules ? L.Get("InferiusQoL.Console.DrillablesTimeCapsules") : L.Get("InferiusQoL.Console.Drillables"))})");
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusScanner", FeatureState(GameFeature.MobileResourceScanner, c.MobileResourceScannerEnabled)));
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusBlips", (InferiusQoL.Features.ScannerRoom.DynamicScannerBlipsFeature.External ? L.Get("InferiusQoL.Console.ExternalMod") : OnOff(InferiusQoL.Features.ScannerRoom.DynamicScannerBlipsFeature.Active))));
+#if BELOWZERO
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusSolar", (InferiusQoL.Features.SeatruckCharging.SeatruckChargingModules.ExternalSolar ? L.Get("InferiusQoL.Console.ExternalMod") : OnOff(c.SeatruckSolarChargingEnabled)), c.SeatruckSolarChargePercent, UnityEngine.Mathf.Clamp(c.SeatruckSolarChargePercent, 0, 200) / 100f));
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusThermal", (InferiusQoL.Features.SeatruckCharging.SeatruckChargingModules.ExternalThermal ? L.Get("InferiusQoL.Console.ExternalMod") : OnOff(c.SeatruckThermalChargingEnabled)), c.SeatruckThermalChargePercent, UnityEngine.Mathf.Clamp(c.SeatruckThermalChargePercent, 0, 200) / 100f * InferiusQoL.Features.SeatruckCharging.SeatruckChargingBehaviour.ThermalMaxChargePerSecond));
+#endif
         return sb.ToString();
     }
 
@@ -81,7 +92,10 @@ public static class ConsoleCommands
     public static string QolRetrieverDump() => L.Get("InferiusQoL.Console.NotImplemented", "retriever");
 
     [ConsoleCommand("qol_seamoth_boost_state")]
-    public static string QolSeamothBoostState() => L.Get("InferiusQoL.Console.NotImplemented", "seamoth_turbo");
+    public static string QolSeamothBoostState() =>
+        GameCompatibility.IsFeatureSupported(GameFeature.SeamothTurbo)
+            ? L.Get("InferiusQoL.Console.NotImplemented", "seamoth_turbo")
+            : L.Get("InferiusQoL.Console.SeamothUnavailable");
 
     [ConsoleCommand("qol_teleport_list")]
     public static string QolTeleportList()
@@ -89,17 +103,27 @@ public static class ConsoleCommands
         var sb = new StringBuilder();
         var beacons = TeleportBeaconBehavior.All.FindAll(b => b != null && b.IsUsable);
         if (beacons.Count == 0)
-            return "No active Teleport Beacons found.";
+            return L.Get("InferiusQoL.Console.NoBeacons");
 
-        sb.AppendLine($"Teleport Beacons ({beacons.Count}):");
+        sb.AppendLine(L.Get("InferiusQoL.Console.StatusBeaconList", beacons.Count));
         foreach (var beacon in beacons)
         {
             var position = beacon.transform.position;
-            var chip = beacon.Data.efficiencyTier > 0 ? $"MK{beacon.Data.efficiencyTier}" : "none";
-            sb.AppendLine($"  {beacon.Data.name} [{beacon.Id}] at {position.x:0}, {position.y:0}, {position.z:0}; chip {chip}");
+            var chip = beacon.Data.efficiencyTier > 0 ? $"MK{beacon.Data.efficiencyTier}" : L.Get("InferiusQoL.Console.None");
+            sb.AppendLine(L.Get("InferiusQoL.Console.StatusBeaconEntry", beacon.Data.name, beacon.Id, position.x, position.y, position.z, chip));
         }
         return sb.ToString();
     }
 
     private static string OnOff(bool v) => v ? L.Get("InferiusQoL.On") : L.Get("InferiusQoL.Off");
+
+    private static string FeatureState(GameFeature feature, bool enabled) =>
+        GameCompatibility.IsFeatureSupported(feature)
+            ? OnOff(enabled)
+            : L.Get("InferiusQoL.Console.UnavailableBZ");
+
+    private static string LockerResizeDetails(InferiusConfig config) =>
+        GameCompatibility.IsBelowZero
+            ? L.Get("InferiusQoL.Console.LockersBZ", config.LockerWidth, config.LockerHeight, config.WallLockerWidth, config.WallLockerHeight)
+            : L.Get("InferiusQoL.Console.LockersSN", config.LockerWidth, config.LockerHeight, config.WallLockerWidth, config.WallLockerHeight, config.CyclopsLockerWidth, config.CyclopsLockerHeight);
 }

@@ -1,5 +1,6 @@
 namespace InferiusQoL.Features.TeleportBeacon;
 
+using InferiusQoL.Localization;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -79,7 +80,7 @@ public static class TeleportBeaconSaveManager
         if (string.IsNullOrEmpty(id)) return new BeaconData { id = "" };
         if (!_data.TryGetValue(id, out var d))
         {
-            d = new BeaconData { id = id, name = "Beacon", efficiencyTier = 0 };
+            d = new BeaconData { id = id, name = L.GetOrFallback("InferiusQoL.Teleport.DefaultName", "Beacon"), efficiencyTier = 0 };
             _data[id] = d;
         }
         return d;
@@ -102,7 +103,7 @@ public static class TeleportBeaconSaveManager
     public sealed class BeaconData
     {
         public string id = "";
-        public string name = "Beacon";
+        public string name = L.GetOrFallback("InferiusQoL.Teleport.DefaultName", "Beacon");
         public int efficiencyTier = 0; // 0 = none, 1-3 = chip tiers
     }
 }

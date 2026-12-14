@@ -22,7 +22,7 @@ internal static class MobileResourceScannerItem
             .WithTechType(
                 ClassId,
                 "Mobile Resource Scanner",
-                "Equip with a Scanner to track one selected resource around you.")
+                "Portable resource tracking interface. Links a handheld Scanner to the HUD.")
             .WithIcon(IconLoader.LoadOrFallback("MobileScannerChip.png", TechType.MapRoomHUDChip))
             .WithSizeInInventory(new Vector2int(1, 1));
 

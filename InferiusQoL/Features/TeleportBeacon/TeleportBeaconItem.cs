@@ -28,7 +28,7 @@ public static class TeleportBeaconItem
         var info = PrefabInfo.WithTechType(
             ClassId,
             "Teleport Beacon",
-            "Stationary teleport device. Build 2+ across your bases to teleport between them.");
+            "Transfers personnel between linked habitat beacons. Requires power at both endpoints.");
 
         info.WithIcon(InferiusQoL.Assets.IconLoader.LoadOrFallback("Teleport.png", TechType.Beacon));
 

@@ -30,7 +30,7 @@ public static class ExosuitJumpJetModule
         var info = PrefabInfo.WithTechType(
             ClassId,
             "Prawn Suit Jump Jet Upgrade MK2",
-            "Improved Prawn Suit jump jets with stronger lift and better air control.");
+            "Enhanced Prawn Suit jump jets with greater lift and maneuverability. Consumes thrust reserves more rapidly.");
         info.WithIcon(InferiusQoL.Assets.IconLoader.LoadOrFallback(
             "UpgradedJumpJetModule.png",
             TechType.ExosuitJetUpgradeModule));
@@ -48,8 +48,14 @@ public static class ExosuitJumpJetModule
                 Ingredients = new List<Ingredient>
                 {
                     new Ingredient(TechType.ExosuitJetUpgradeModule, 1),
+#if BELOWZERO
+                    // BZ has no Speed modules to support MK2; offer it before Crystal Caves.
+                    new Ingredient(TechType.Nickel, 2),
+                    new Ingredient(TechType.AluminumOxide, 1),
+#else
                     new Ingredient(TechType.Sulphur, 2),
                     new Ingredient(TechType.Kyanite, 1),
+#endif
                     new Ingredient(TechType.Titanium, 2),
                 }
             })

@@ -15,7 +15,7 @@ internal static class EasySeedsFeature
     private const string HarvestPlantTextKey = "InferiusQoL.EasySeeds.HarvestPlant";
 
     private static InferiusConfig Config => InferiusConfig.Instance;
-    private static bool Enabled => Config.EasySeedsEnabled && EasySeedsInput.HarvestSeeds != GameInput.Button.None;
+    private static bool Enabled => Config.EasySeedsEnabled && EasySeedsInput.IsAvailable;
 
     private enum HarvestAction
     {
@@ -253,7 +253,7 @@ internal static class EasySeedsFeature
 
     private static bool IsHarvestHotkeyDown()
     {
-        if (!GameInput.GetButtonDown(EasySeedsInput.HarvestSeeds))
+        if (!EasySeedsInput.GetButtonDown())
             return false;
 
         return IsConfiguredModifierHeld();
@@ -278,7 +278,7 @@ internal static class EasySeedsFeature
 
     private static string FormatHarvestBinding()
     {
-        var button = GameInput.FormatButton(EasySeedsInput.HarvestSeeds, false);
+        var button = EasySeedsInput.FormatBinding();
         var modifier = Config.EasySeedsHarvestModifier;
         if (string.IsNullOrEmpty(modifier) || modifier == "None")
             return button;
@@ -290,19 +290,19 @@ internal static class EasySeedsFeature
     {
         return modifier switch
         {
-            "LeftShift" => "Left Shift",
-            "RightShift" => "Right Shift",
-            "LeftCtrl" => "Left Ctrl",
-            "RightCtrl" => "Right Ctrl",
-            "LeftAlt" => "Left Alt",
-            "RightAlt" => "Right Alt",
+            "LeftShift" => InferiusQoL.Localization.L.Get("InferiusQoL.Input.LeftShift"),
+            "RightShift" => InferiusQoL.Localization.L.Get("InferiusQoL.Input.RightShift"),
+            "LeftCtrl" => InferiusQoL.Localization.L.Get("InferiusQoL.Input.LeftCtrl"),
+            "RightCtrl" => InferiusQoL.Localization.L.Get("InferiusQoL.Input.RightCtrl"),
+            "LeftAlt" => InferiusQoL.Localization.L.Get("InferiusQoL.Input.LeftAlt"),
+            "RightAlt" => InferiusQoL.Localization.L.Get("InferiusQoL.Input.RightAlt"),
             _ => modifier,
         };
     }
 
     private static void ConsumeMatchingHandInput(GUIHand hand)
     {
-        if (hand == null || !GameInput.IsInitialized)
+        if (hand == null || !InputCompatibility.IsInitialized)
             return;
 
         ConsumeIfHarvestSharesBinding(hand, GameInput.Button.LeftHand);

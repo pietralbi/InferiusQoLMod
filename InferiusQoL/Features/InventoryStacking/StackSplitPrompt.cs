@@ -1,4 +1,5 @@
 #nullable disable
+using InferiusQoL.Localization;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -33,20 +34,20 @@ internal static class StackSplitPrompt
 		}
 		int max = num - 1;
 		s_open = true;
-		uGUI.main.userInput.RequestString($"Split stack (1-{max})", "Create", "1", 6, (uGUI_UserInput.UserInputCallback)delegate(string text)
+		uGUI.main.userInput.RequestString(L.Get("InferiusQoL.Stacking.SplitTitle", max), L.Get("InferiusQoL.Stacking.Create"), "1", 6, (uGUI_UserInput.UserInputCallback)delegate(string text)
 		{
 			NotifyDialogClosed(submitted: true);
 			if (!int.TryParse((text ?? string.Empty).Trim(), out var result))
 			{
-				ErrorMessage.AddError("Enter a valid number.");
+				ErrorMessage.AddError(L.Get("InferiusQoL.Stacking.InvalidNumber"));
 			}
 			else if (result < 1 || result > max)
 			{
-				ErrorMessage.AddError($"Split amount must be between 1 and {max}.");
+				ErrorMessage.AddError(L.Get("InferiusQoL.Stacking.SplitRange", max));
 			}
 			else if (!PartialTransferOne.TrySplitInSameContainer(source, result))
 			{
-				ErrorMessage.AddError("Could not split this stack.");
+				ErrorMessage.AddError(L.Get("InferiusQoL.Stacking.SplitFailed"));
 			}
 		});
 	}
