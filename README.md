@@ -13,6 +13,7 @@ Balance defaults and game-specific recipes: [BALANCE.md](BALANCE.md). Existing s
 | **Locker resize** | Zvetsi vanilla Locker, Wall Locker, Cyclops vestavene lockery a dalsi storage na konfigurovatelnou velikost (default 6x8 / 4x5). Runtime - zmena v Options ihned vidi ve hre. |
 | **Visible locker interiors** | Plne vanilla Lockery zobrazuji vizualni kopie ulozenych predmetu uvnitr. Pouziva jen renderer-only klony; stack zustava jeden vizualni predmet. |
 | **Unlimited table coral harvesting (Below Zero)** | Knife Shelf Coral or Coral Bridges for one Table Coral Sample per hit. Unlimited harvests with no damage, depletion, bleaching or final state. Enabled by default; toggle in Options. Full inventory drops the sample into the world. |
+| **Renewable ion cubes (Below Zero)** | The western Arctic Spires deposit near `-1412, 51, 154` regrows two game minutes after being fully mined with a Prawn Suit Drill Arm. The deposit returns on your first visit if it was already mined in an existing save. Enabled by default. Change the toggle in Options and reload your save to apply it. |
 | **Seatruck charging modules (Below Zero)** | Seatruck Solar Charger Module and Seatruck Thermal Reactor Module passively recharge installed power cells. Solar defaults to at most 1 energy/s and fades to zero at 200 m. Thermal uses the Cyclops temperature curve from 30 to 60 C, capped at 0.5 energy/s by default. Each type does not stack; both types can work together using two upgrade slots. |
 | **Inventory resize** | Pridava konfigurovatelny pocet radku/sloupcu do inventare hrace. Runtime update. |
 | **Batohy (3 tiery)** | Osazuji se do Chip slotu, kazdy tier pridava N radku extra. Progressive recipe chain. |
@@ -142,8 +143,9 @@ Inventory, batohu, Tank Welderu a Mobile Resource Scanneru. Scanner ma nativni
 jeden spolecny modul pro Seatruck i Prawn; BZ input pouziva vanilla bind pro Deconstruct (default
 Q), kdyz je Scanner v ruce. Time Capsules jsou automaticky vynechane.
 
-V Below Zero zustavaji guardnute pouze SN1 vehicle implementace: Seamoth Turbo,
-Prawn Speed a Prawn Sonar. `qol_status` vzdy zobrazi efektivni stav pro prave
+Sonar je v BZ spolecny pro Seatruck a Prawn, v SN pro Seamoth a Prawn.
+V Below Zero zustavaji vypnute Seamoth Turbo a Prawn Speed.
+`qol_status` vzdy zobrazi efektivni stav pro prave
 bezici hru.
 
 ### Build

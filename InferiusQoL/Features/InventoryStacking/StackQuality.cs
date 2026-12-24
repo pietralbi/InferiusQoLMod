@@ -1,8 +1,8 @@
 #nullable disable
+namespace InferiusQoL.Features.InventoryStacking;
+
 using UnityEngine;
 using Object = UnityEngine.Object;
-
-namespace InferiusQoL.Features.InventoryStacking;
 
 internal static class StackQuality
 {
@@ -33,6 +33,10 @@ internal static class StackQuality
 		targetEatable.kDecayRate = sourceEatable.kDecayRate;
 		targetEatable.SetDecomposes(sourceEatable.decomposes);
 		targetEatable.timeDecayStart = sourceEatable.timeDecayStart;
+#if BELOWZERO
+		targetEatable.decayPaused = sourceEatable.decayPaused;
+		targetEatable.timeDecayPause = sourceEatable.timeDecayPause;
+#endif
 	}
 
 	public static bool CanMerge(Pickupable a, Pickupable b)
@@ -91,7 +95,7 @@ internal static class StackQuality
 		}
 
 		float averageDecay = ((survivorDecay * survivorUnits) + (incomingDecay * incomingUnits)) / totalUnits;
-		survivorEatable.timeDecayStart = now - (averageDecay / rate);
+		survivorEatable.timeDecayStart = GetDecayClock(survivorEatable, now) - (averageDecay / rate);
 	}
 
 	private static Eatable GetEatable(Pickupable pickupable)
@@ -111,11 +115,20 @@ internal static class StackQuality
 			return 0f;
 		}
 
-		float elapsed = Mathf.Max(0f, now - eatable.timeDecayStart);
+		float elapsed = Mathf.Max(0f, GetDecayClock(eatable, now) - eatable.timeDecayStart);
 		float rawDecay = elapsed * eatable.kDecayRate;
 		float foodDecay = eatable.foodValue - Mathf.Max(eatable.foodValue - rawDecay, -25f);
 		float waterDecay = eatable.waterValue - Mathf.Max(eatable.waterValue - rawDecay, -25f);
 		return Mathf.Max(0f, foodDecay, waterDecay);
+	}
+
+	private static float GetDecayClock(Eatable eatable, float now)
+	{
+#if BELOWZERO
+		if (eatable.decayPaused)
+			return eatable.timeDecayPause;
+#endif
+		return now;
 	}
 
 	private static float GetTimePassed()

@@ -55,6 +55,7 @@ Ruby is `AluminumOxide`; Synthetic Fibers is `AramidFibers` in the code.
 | Hyper Battery | Ion Battery + 2 Magnetite + Kyanite + Advanced Wiring Kit | Ion Battery + Nickel + Kyanite + Advanced Wiring Kit |
 | Hyper Power Cell | Ion Power Cell + 2 Magnetite + Kyanite + Advanced Wiring Kit | Ion Power Cell + Nickel + Kyanite + Advanced Wiring Kit |
 | Jump Jet MK2 | Native Jump Jets + 2 Crystalline Sulfur + Kyanite + 2 Titanium | Native Jump Jets + 2 Nickel + Ruby + 2 Titanium |
+| Sonar module | Copper Wire + 2 Magnetite | Copper Wire + Magnetite + Ruby |
 | Teleport Efficiency MK1 | Advanced Wiring Kit + Magnetite + Silicone Rubber | Same |
 | Teleport Efficiency MK2 | MK1 + 2 Nickel + Aerogel | Same |
 | Teleport Efficiency MK3 | MK2 + Polyaniline + Kyanite | Same |
@@ -73,6 +74,10 @@ Hyper batteries, teleport beacons and BZ thermal charging retain Kyanite. Moving
 efficiency MK2 to Nickel reduces repeated Kyanite collection, but is not a new
 unlock stage: the beacon itself already requires Kyanite. Efficiency chips remain
 optional economic upgrades rather than separate story milestones.
+
+The shared Subnautica sonar uses the original Seamoth recipe. Below Zero swaps
+one Magnetite for Ruby so the module keeps a specialized material cost without
+requiring two of the scarcer ore.
 
 ## Why Below Zero ingredients differ
 

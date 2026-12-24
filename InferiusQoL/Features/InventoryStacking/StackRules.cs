@@ -205,9 +205,8 @@ internal static class StackRules
 	{
 		return (int)tech is 4500 or 4501 or 4515 or 4516
 #if BELOWZERO
-			// Preston's Delight is held for feeding, but must bypass the tool guard
-			// and participate in the post-pickup consumable merge pass.
-			|| tech == TechType.SnowStalkerFruit
+			// Held consumables bypass the tool guard and use the post-pickup merge pass.
+			|| tech is TechType.SnowStalkerFruit or TechType.SnowBall
 #endif
 			;
 	}

@@ -54,6 +54,32 @@ public static class StorageContainer_Awake_Patch
             return true;
         }
 
+#if BELOWZERO
+        // The built-in lockers have their own child object class IDs. Use those to keep
+        // each locker in its original size group even after a runtime resize.
+        switch (sc.GetComponent<ChildObjectIdentifier>()?.ClassId)
+        {
+            case "51593409-b4ba-4a3d-b2a2-ad33bd0dc6b2": // Storage Module, 4×3
+            case "2bb79dc7-5758-4545-9e48-aeae699f035c":
+                w = cfg.SeatruckLocker4x3Width;
+                h = cfg.SeatruckLocker4x3Height;
+                return true;
+            case "e8a3c5dc-15bc-4787-89c3-331e116d81f2": // Storage Module, 3×5
+            case "ac4607b3-bab4-4874-8ab8-d322df0cba84":
+                w = cfg.SeatruckLocker3x5Width;
+                h = cfg.SeatruckLocker3x5Height;
+                return true;
+            case "d0253a32-3aa5-4917-8e1c-14c6ef96e36f": // Storage Module, 6×3
+                w = cfg.SeatruckLocker6x3Width;
+                h = cfg.SeatruckLocker6x3Height;
+                return true;
+            case "1e42d978-9bb3-434f-b8ae-c8f837d5fcb0": // Fabricator Module, 6×2
+                w = cfg.SeatruckLocker6x2Width;
+                h = cfg.SeatruckLocker6x2Height;
+                return true;
+        }
+#endif
+
         switch (techType)
         {
             case TechType.Locker:

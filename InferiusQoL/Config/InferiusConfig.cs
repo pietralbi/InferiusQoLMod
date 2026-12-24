@@ -139,6 +139,32 @@ public class InferiusConfig : ConfigFile
 #endif
     public int CyclopsLockerHeight = 5;
 
+#if BELOWZERO
+    [Slider("  Seatruck 4×3 locker width", 4, 8, DefaultValue = 4, Step = 1, Order = 213)]
+    public int SeatruckLocker4x3Width = 4;
+
+    [Slider("  Seatruck 4×3 locker height", 3, 10, DefaultValue = 3, Step = 1, Order = 214)]
+    public int SeatruckLocker4x3Height = 3;
+
+    [Slider("  Seatruck 3×5 locker width", 3, 8, DefaultValue = 3, Step = 1, Order = 215)]
+    public int SeatruckLocker3x5Width = 3;
+
+    [Slider("  Seatruck 3×5 locker height", 5, 10, DefaultValue = 5, Step = 1, Order = 216)]
+    public int SeatruckLocker3x5Height = 5;
+
+    [Slider("  Seatruck 6×3 locker width", 6, 8, DefaultValue = 6, Step = 1, Order = 217)]
+    public int SeatruckLocker6x3Width = 6;
+
+    [Slider("  Seatruck 6×3 locker height", 3, 10, DefaultValue = 3, Step = 1, Order = 218)]
+    public int SeatruckLocker6x3Height = 3;
+
+    [Slider("  Seatruck 6×2 locker width (Fabricator Module)", 6, 8, DefaultValue = 6, Step = 1, Order = 219)]
+    public int SeatruckLocker6x2Width = 6;
+
+    [Slider("  Seatruck 6×2 locker height (Fabricator Module)", 2, 10, DefaultValue = 2, Step = 1, Order = 220)]
+    public int SeatruckLocker6x2Height = 2;
+#endif
+
     // =====================================================================
     // Base glass integrity
     // =====================================================================
@@ -158,6 +184,9 @@ public class InferiusConfig : ConfigFile
 #if BELOWZERO
     [Toggle("Unlimited table coral harvesting", Tooltip = "Knife Shelf Coral and Coral Bridges for one Table Coral Sample per hit, without damaging or depleting them.", Order = 276)]
     public bool TableCoralHarvestEnabled = true;
+
+    [Toggle("Renewable ion cubes", Tooltip = "The western Arctic Spires deposit regrows after mining. Reload your save to apply changes.", Order = 277)]
+    public bool RenewableIonCubesEnabled = true;
 #endif
 
     // =====================================================================
@@ -331,9 +360,7 @@ public class InferiusConfig : ConfigFile
     // Exosuit sonar
     // =====================================================================
 
-#if SUBNAUTICA
-    [Toggle("Enable Prawn Suit Sonar Module", Tooltip = RequiresReloadTooltip, Order = 480)]
-#endif
+    [Toggle("Enable Sonar Module", Tooltip = RequiresReloadTooltip, Order = 480)]
     public bool ExosuitSonarEnabled = true;
 
     // =====================================================================

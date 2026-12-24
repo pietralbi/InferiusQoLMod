@@ -37,7 +37,6 @@
 	<!-- These implementations clone SN1 items or depend on SN1-only inventory/UI
 	     shapes. Keep them out of the BZ assembly until each has a native port. -->
 	<ItemGroup Condition="'$(Configuration)' == 'BelowZero'">
-		<Compile Remove="Features\ExosuitSonar\**\*.cs" />
 		<Compile Remove="Features\SeamothTurbo\**\*.cs" />
 		<Compile Remove="Features\ExosuitSpeed\ExosuitSpeedItems.cs" />
 		<Compile Remove="Features\ExosuitSpeed\ExosuitSpeedPatch.cs" />

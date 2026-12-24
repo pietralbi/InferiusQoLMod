@@ -87,6 +87,13 @@ public static class L
                 Nautilus.Handlers.LanguageHandler.SetLanguageLine(line.Key, line.Value, language.Key);
     }
 
+    internal static void ApplyAlias(string key, string alias)
+    {
+        foreach (var language in _translations)
+            if (language.Value.TryGetValue(key, out var value))
+                Nautilus.Handlers.LanguageHandler.SetLanguageLine(alias, value, language.Key);
+    }
+
     /// <summary>Returns localized text for a key. If the key is not registered, returns the key itself for debugging.</summary>
     public static string Get(string key)
     {

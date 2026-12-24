@@ -3,6 +3,7 @@ param([switch]$Subnautica)
 $ErrorActionPreference = 'Stop'
 $sources = @(
     '../InferiusQoL/Features/InventoryStacking/StackRules.cs',
+    '../InferiusQoL/Features/InventoryStacking/StackQuality.cs',
     '../InferiusQoL/Features/InventoryStacking/Patches/SnowStalker_FruitStackConsume_Patch.cs'
 ) | ForEach-Object {
     $source = Get-Content (Join-Path $PSScriptRoot $_) -Raw
@@ -42,15 +43,30 @@ namespace UnityEngine {
         public T[] GetComponentsInChildren<T>(bool inactive) => gameObject.components.OfType<T>().ToArray();
     }
     public class Behaviour : Component { public bool enabled = true; }
+    public static class Time { public static float time; }
+    public static class Mathf {
+        public static int Max(int a, int b) => Math.Max(a, b);
+        public static float Max(float a, float b) => Math.Max(a, b);
+        public static float Max(float a, float b, float c) => Math.Max(a, Math.Max(b, c));
+    }
 }
-public enum TechType { None, FirstAidKit = 442, SnowStalkerFruit = 6000,
+public enum TechType { None, FirstAidKit = 442, SnowBall = 4020, SnowStalkerFruit = 6000,
     SpinnerFish, Symbiote, ArcticPeeper, ArrowRay, NootFish, Triops, FeatherFish, FeatherFishRed, DiscusFish }
 public class Pickupable : UnityEngine.Component {
     public TechType Tech;
     public int Count = 1;
     public TechType GetTechType() => Tech;
 }
-public class Eatable : UnityEngine.Component {}
+public class DayNightCycle {
+    public static DayNightCycle main;
+    public float timePassedAsFloat;
+}
+public class Eatable : UnityEngine.Component {
+    public bool allowOverfill, despawns, decomposes, decayPaused;
+    public float despawnDelay, foodValue, waterValue, stomachVolume, kDecayRate, timeDecayStart, timeDecayPause;
+    public bool IsRotten() => false;
+    public void SetDecomposes(bool value) { decomposes = value; }
+}
 public class PlayerTool : UnityEngine.Component {}
 public class PickupableStorage : UnityEngine.Component {}
 public class Oxygen : UnityEngine.Component {}
@@ -81,6 +97,7 @@ namespace InferiusQoL.Features.InventoryStacking {
     internal static class StackFlareState {
         public static bool IsFlare(Pickupable p) => false;
         public static bool IsUnusedFlare(Pickupable p) => false;
+        public static bool CanMerge(Pickupable a, Pickupable b) => true;
     }
     internal static class Stack {
         public static int CountOf(Pickupable p) => p.Count;
@@ -108,6 +125,28 @@ namespace InferiusQoL.Features.InventoryStacking {
             Check(StackRules.CanStack(water) && StackRules.CanStack(food) && StackRules.CanStack(fish), "Water, food and live catch stack");
             Check(!StackRules.CanStack(tool), "Ordinary tools remain unstackable");
 #if BELOWZERO
+            var snowball = Item(TechType.SnowBall, tool: true);
+            Check(StackRules.CanStack(snowball) && StackRules.IsConsumableStackingCandidate(snowball), "Snowballs use the consumable pickup merge");
+            DayNightCycle.main = new DayNightCycle { timePassedAsFloat = 100f };
+            var frozen = Item(TechType.SnowBall, tool: true, eatable: true);
+            var fresh = Item(TechType.SnowBall, tool: true, eatable: true);
+            var split = Item(TechType.SnowBall, tool: true, eatable: true);
+            var frozenQuality = frozen.GetComponent<Eatable>();
+            var freshQuality = fresh.GetComponent<Eatable>();
+            frozenQuality.waterValue = freshQuality.waterValue = 5f;
+            frozenQuality.kDecayRate = freshQuality.kDecayRate = 0.05f;
+            frozenQuality.decomposes = freshQuality.decomposes = true;
+            frozenQuality.decayPaused = true;
+            frozenQuality.timeDecayPause = 80f;
+            frozenQuality.timeDecayStart = 20f;
+            freshQuality.timeDecayStart = 80f;
+            StackQuality.AverageInto(frozen, 3, fresh, 1);
+            Check(frozenQuality.decayPaused && frozenQuality.timeDecayStart == 30f,
+                "Snowball melt averages by quantity using each item's decay clock");
+            StackQuality.CopyForSplit(frozen, split);
+            var splitQuality = split.GetComponent<Eatable>();
+            Check(splitQuality.decayPaused && splitQuality.timeDecayPause == 80f && splitQuality.timeDecayStart == 30f,
+                "Split snowballs retain the stack's melt level");
             var fruit = Item(TechType.SnowStalkerFruit, tool: true, eatable: true);
             var fruitWithoutEatable = Item(TechType.SnowStalkerFruit, tool: true);
             Check(StackRules.CanStack(fruit), "Preston's Delight bypasses held-tool exclusion");
@@ -121,6 +160,7 @@ namespace InferiusQoL.Features.InventoryStacking {
             Check(StackRules.CanStack(medkit), "First aid option remains independent");
             Check(StackRules.CanStack(Item((TechType)1)), "Raw materials remain stackable");
 #if BELOWZERO
+            Check(!StackRules.CanStack(snowball) && !StackRules.IsConsumableStackingCandidate(snowball), "Disabled consumables excludes snowballs");
             Check(!StackRules.CanStack(fruit) && !StackRules.CanStack(fruitWithoutEatable), "Disabled consumables excludes fruit");
             Check(!StackRules.IsConsumableStackingCandidate(fruit), "Disabled fruit cannot trigger pickup merge");
             StackConfig.ConsumablesStackable = true;

@@ -1,4 +1,7 @@
 {
+  "Tooltip_InferiusExosuitSonarModule": "Vysílá pulz, který zvýrazní okolní terén. Lze použít v Seatrucku a obleku Prawn.",
+  "FabricatorMenu_InferiusCommonModules": "Společné moduly",
+  "SeamothUpgradesMenu_InferiusCommonModules": "Společné moduly",
   "StasisRifle": "Stázová puška",
   "Tooltip_StasisRifle": "Zmrazí fyzické objekty na místě. Podržením tlačítka použití nabijete větší stázové pole s delší výdrží.",
   "Tooltip_InferiusMobileResourceScannerVehicleModule": "Systém sledování surovin pro Seatruck a oblek Prawn. Zobrazuje vybrané suroviny na HUD."

@@ -11,9 +11,7 @@ using InferiusQoL.Features.BaseGlassHull;
 using InferiusQoL.Features.Backpacks;
 using InferiusQoL.Features.Batteries;
 using InferiusQoL.Features.ExosuitSpeed;
-#if SUBNAUTICA
 using InferiusQoL.Features.ExosuitSonar;
-#endif
 using InferiusQoL.Features.EasySeeds;
 using InferiusQoL.Features.Flares;
 using InferiusQoL.Features.InventoryStacking;
@@ -112,10 +110,8 @@ public class Plugin : BaseUnityPlugin
         if (cfg.ExosuitJumpJetEnabled)
             ExosuitJumpJetModule.Register();
 
-#if SUBNAUTICA
         if (cfg.ExosuitSonarEnabled)
             ExosuitSonarModule.Register();
-#endif
 
         if (cfg.BackpacksEnabled && !HasBagEquipment)
         {

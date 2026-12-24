@@ -36,7 +36,6 @@ internal static class GameCompatibility
         {
             GameFeature.SeamothTurbo => false,
             GameFeature.ExosuitSpeed => false,
-            GameFeature.ExosuitSonar => false,
             _ => true,
         };
 #else
@@ -48,8 +47,7 @@ internal static class GameCompatibility
     {
 #if BELOWZERO
         var name = type.FullName ?? string.Empty;
-        if (name.StartsWith("InferiusQoL.Features.SeamothTurbo.", StringComparison.Ordinal)
-            || name.StartsWith("InferiusQoL.Features.ExosuitSonar.", StringComparison.Ordinal))
+        if (name.StartsWith("InferiusQoL.Features.SeamothTurbo.", StringComparison.Ordinal))
         {
             return false;
         }
@@ -69,7 +67,6 @@ internal static class GameCompatibility
         var ignored = new List<string>();
         if (cfg.SeamothTurboEnabled) ignored.Add("Seamoth Turbo");
         if (cfg.ExosuitSpeedEnabled) ignored.Add("Prawn speed modules");
-        if (cfg.ExosuitSonarEnabled) ignored.Add("Prawn sonar module");
 
         if (ignored.Count > 0)
         {

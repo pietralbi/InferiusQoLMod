@@ -109,8 +109,11 @@ The Below Zero build uses BZ's own assemblies and automatically skips SN-only
 Time Capsule behavior. Inventory Stacking, Scrollable Inventory, Backpacks,
 Tank Welder, and Mobile Resource Scanner have native BZ paths. The scanner has
 one shared module for the Seatruck and Prawn Suit (Seamoth and Prawn Suit in SN) and reuses BZ's Deconstruct binding (default
-Q) while the held Scanner is active. Seamoth Turbo, Prawn Speed, and Prawn Sonar
-remain guarded. `qol_status` reports the effective state.
+Q) while the held Scanner is active. The Sonar module highlights nearby
+terrain and fits the same vehicles. Craft both modules under Vehicle Upgrade
+Console > Common Modules in either game. BZ also offers them under Fabricator >
+Upgrades > Common Modules. Seamoth Turbo and Prawn Speed remain guarded in BZ. `qol_status` reports the
+effective state.
 
 ### Credits
 
@@ -218,7 +221,10 @@ Below Zero build používá vlastní BZ assemblies a automaticky vynechá SN-onl
 Time Capsule chování. Inventory Stacking, Scrollable Inventory, batohy, Tank
 Welder a Mobile Resource Scanner mají nativní BZ cesty. Scanner má jeden společný
 modul pro Seatruck a Prawn Suit (v SN pro Seamoth a Prawn Suit) a při drženém Scanneru používá BZ Deconstruct bind
-(default Q). Guardnuté zůstávají Seamoth Turbo, Prawn Speed a Prawn Sonar.
+(default Q). Modul sonaru zvýrazňuje okolní terén a pasuje do stejných
+vozidel. V obou hrách se vyrábějí v nabídce společných modulů v konzoli pro
+vylepšování vozidel. V BZ jsou také ve Fabricatoru pod Upgrades.
+Guardnuté zůstávají Seamoth Turbo a Prawn Speed.
 `qol_status` ukazuje efektivní stav featur.
 
 ### Poděkování

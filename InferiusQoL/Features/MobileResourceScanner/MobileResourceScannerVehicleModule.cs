@@ -54,7 +54,7 @@ internal static class MobileResourceScannerVehicleModule
 #endif
             .WithQuickSlotType(QuickSlotType.Instant);
 
-        prefab.SetRecipe(new RecipeData
+        CommonVehicleModuleCrafting.AddRecipe(prefab, new RecipeData
             {
                 craftAmount = 1,
                 Ingredients = new List<Ingredient>
@@ -63,14 +63,7 @@ internal static class MobileResourceScannerVehicleModule
                     new Ingredient(TechType.Magnetite, 1),
                     new Ingredient(TechType.AdvancedWiringKit, 1)
                 }
-            })
-#if BELOWZERO
-            .WithFabricatorType(CraftTree.Type.Workbench)
-#else
-            .WithFabricatorType(CraftTree.Type.SeamothUpgrades)
-            .WithStepsToFabricatorTab("CommonModules")
-#endif
-            .WithCraftingTime(5f);
+            });
 
         prefab.Register();
         TechType = info.TechType;
